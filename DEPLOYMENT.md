@@ -83,7 +83,7 @@ There's no need to wait for the November 29 nameserver change to finish spreadin
    - Fair Roll works, including its Copy button
    - the page source has no `/cdn-cgi/` script that Cloudflare added
    - mail still arrives, and a reply still passes SPF, DKIM, and DMARC
-6. [ ] **GitHub, on or after December 1:** turn off GitHub Pages for this repository (Settings → Pages). This doesn't affect `maskwell.parallelleaf.com`, which is served from another repository. Delete the `github-pages` branch a week after that.
+6. [ ] **GitHub, on or after December 1:** turn off GitHub Pages for this repository (Settings → Pages). Delete the `github-pages` branch a week after that.
 7. [ ] Optionally, rename the repository (for example to `parallelleaf.com`) and make it private. GitHub Pages was the only reason it had to be public.
 
 ## Phase 6: after the switch
@@ -92,5 +92,5 @@ There's no need to wait for the November 29 nameserver change to finish spreadin
 - [ ] Check what Cloudflare's Security events shows for a blocked request against the privacy policy's Hosting paragraph, which says it can show details including the IP address. There's nothing to look at until Cloudflare serves the site.
 - [ ] Search Console: submit `https://parallelleaf.com/sitemap-index.xml`.
 - [ ] The wildcard TXT record (`*`, holding the Google verification string): check which method Search Console verified with, then delete it. It's probably a leftover, and it answers for any name that doesn't exist, which hides missing records.
-- [ ] `maskwell.parallelleaf.com` only works over http, because its certificate fails over https. Fix it with a Cloudflare Redirect Rule to `https://maskwell.app`, or retire the record and its GitHub Pages site together. Never retire just one of them, because a record left pointing at GitHub with no site behind it can be claimed by someone else.
+- [x] `maskwell.parallelleaf.com` retired on November 29. It was a stub from the `maskwell-redirect` repository: only its home page redirected to maskwell.app, and its https never worked. Nothing depended on it (Maskwell's OAuth client, bundle identifier, and redirect URI all use maskwell.app or a URL scheme, and the app isn't in App Store Connect yet). The Cloudflare record was deleted first, then that repository's GitHub Pages site, so no record was ever left pointing at GitHub with nothing behind it.
 - [ ] Keep the `/privacy.html` redirect for at least a year.
