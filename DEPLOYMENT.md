@@ -63,26 +63,27 @@ Then:
 
 Preview links answer unknown paths with a bare "Not found". Production serves the 404 page.
 
-## Phase 5: the switch (a few minutes, at a quiet hour)
+## Phase 5: the switch ✅ November 29, 2026
 
 There's no need to wait for the November 29 nameserver change to finish spreading. A resolver that still remembers Hover gets the GitHub Pages copy, whose content is the same, and identical mail records. The one precaution is step 6: keep GitHub Pages on for a couple of days after the switch, so nobody gets a GitHub 404 instead.
 
-1. [ ] **Privacy policy, on the pull request before merging:** set the effective date in `site/src/pages/privacy.astro` to the switch date, and remove the "Needs Parallel Leaf" note under it. That way production's first deploy is final.
-2. [ ] **Indexing:** in the Worker's Settings → Builds → Production tab, add the build variable `PUBLIC_INDEXABLE=true`. Production only: never on Previews Base. Without it, every page says `noindex`.
-3. [ ] **Merge** the Astro pull request into `main`, and check in the Worker's Deployments that the production build succeeded. Its workers.dev address can stay off. The preview link already showed the same build, apart from the notes and `noindex`.
-4. [ ] **DNS, in Cloudflare:**
+1. [x] **Privacy policy, on the pull request before merging:** set the effective date in `site/src/pages/privacy.astro` to the switch date, and remove the "Needs Parallel Leaf" note under it. That way production's first deploy is final.
+2. [x] **Indexing:** in the Worker's Settings → Builds → Production tab, add the build variable `PUBLIC_INDEXABLE=true`. Production only: never on Previews Base. Without it, every page says `noindex`.
+3. [x] **Merge** the Astro pull request into `main` (#3, merged as `1878099`), and check in the Worker's Deployments that the production build succeeded. Keep its workers.dev address off: it was found switched on after the merge and was turned off, so the site isn't served at a second address. The preview link already showed the same build, apart from the notes and `noindex`.
+4. [x] **DNS, in Cloudflare:**
    - Delete the four apex A records (`185.199.108–111.153`) and the `www` CNAME to `lotfinia.github.io`.
    - Attach `parallelleaf.com` to the Worker: Workers & Pages → `parallelleaf-site` → Domains → Add Domain.
-   - Redirect `www`: add a proxied `www` record (CNAME `www` → `parallelleaf.com`, orange cloud), then a Redirect Rule sending `www.parallelleaf.com/*` to `https://parallelleaf.com/${1}`, 301, keeping the query string.
+   - Redirect `www`: add a proxied `www` record (CNAME `www` → `parallelleaf.com`, orange cloud), then a Redirect Rule named "Redirect www to parallelleaf.com". It matches the custom expression `(http.host eq "www.parallelleaf.com")` and redirects to the dynamic target `concat("https://parallelleaf.com", http.request.uri.path)`, with a 301, keeping the query string. Cloudflare's checker misreads a wildcard pattern like `http*://www…`, so don't use one.
+   - Turn on **Always Use HTTPS** (SSL/TLS → Edge Certificates). Without it, `http://parallelleaf.com` serves pages over plain HTTP, where GitHub Pages used to redirect. It doesn't affect `maskwell` or the mail records, which aren't proxied. Done.
    - Leave every mail record, the Google records, and `maskwell` exactly as they are. Afterward, check that `fm1` to `fm3`, `4areu57c23zx`, and `maskwell` still say **DNS only**.
-5. [ ] **Check:**
+5. [x] **Check:** (all passed on November 29)
    - every page, the 404 page, and `/privacy.html` → `/privacy/`
    - `curl -I https://parallelleaf.com/` shows the HSTS and content security policy headers, and no `set-cookie` header
    - the pages have no `noindex`, and `robots.txt` allows everything and names the sitemap
    - Fair Roll works, including its Copy button
    - the page source has no `/cdn-cgi/` script that Cloudflare added
    - mail still arrives, and a reply still passes SPF, DKIM, and DMARC
-6. [ ] **GitHub, a couple of days after the switch:** turn off GitHub Pages for this repository (Settings → Pages). This doesn't affect `maskwell.parallelleaf.com`, which is served from another repository. Delete the `github-pages` branch a week after that.
+6. [ ] **GitHub, on or after December 1:** turn off GitHub Pages for this repository (Settings → Pages). Delete the `github-pages` branch a week after that.
 7. [ ] Optionally, rename the repository (for example to `parallelleaf.com`) and make it private. GitHub Pages was the only reason it had to be public.
 
 ## Phase 6: after the switch
@@ -91,5 +92,5 @@ There's no need to wait for the November 29 nameserver change to finish spreadin
 - [ ] Check what Cloudflare's Security events shows for a blocked request against the privacy policy's Hosting paragraph, which says it can show details including the IP address. There's nothing to look at until Cloudflare serves the site.
 - [ ] Search Console: submit `https://parallelleaf.com/sitemap-index.xml`.
 - [ ] The wildcard TXT record (`*`, holding the Google verification string): check which method Search Console verified with, then delete it. It's probably a leftover, and it answers for any name that doesn't exist, which hides missing records.
-- [ ] `maskwell.parallelleaf.com` only works over http, because its certificate fails over https. Fix it with a Cloudflare Redirect Rule to `https://maskwell.app`, or retire the record and its GitHub Pages site together. Never retire just one of them, because a record left pointing at GitHub with no site behind it can be claimed by someone else.
+- [x] `maskwell.parallelleaf.com` retired on November 29. It was a stub from the `maskwell-redirect` repository: only its home page redirected to maskwell.app, and its https never worked. Nothing depended on it (Maskwell's OAuth client, bundle identifier, and redirect URI all use maskwell.app or a URL scheme, and the app isn't in App Store Connect yet). The Cloudflare record was deleted first, then that repository's GitHub Pages site, so no record was ever left pointing at GitHub with nothing behind it.
 - [ ] Keep the `/privacy.html` redirect for at least a year.
