@@ -2,8 +2,11 @@
 
 Static site for Parallel Leaf LLC, served by GitHub Pages at https://parallelleaf.com.
 
-- `index.html`: landing page
+- `index.html`: landing page, linking to the two pages below
+- `web-design/`: the web design service, how a project runs and what every site includes
+- `apps/`: the studio's own apps and tools (Maskwell, Fair Roll)
 - `privacy.html`: website privacy policy
+- Header: the Web design, Apps, Fair Roll, and privacy pages share a header with the small mark and two links (Web design, Apps). There's no build step, so it's copied into each of those four pages: change them together, and mark the current page's link with `aria-current="page"`. The home page and the 404 page don't have it, since their cards and link list already do that job.
 - `style.css`: shared styles
 - `fonts/`: Urbanist (SIL Open Font License, see `fonts/OFL.txt`), self-hosted so no third party sees visitors' IP addresses
 - `CNAME`: custom domain for GitHub Pages
