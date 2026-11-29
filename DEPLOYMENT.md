@@ -9,7 +9,12 @@ The site moves to Cloudflare Workers as static files, built from GitHub. Every b
 - [x] Nameservers changed at Hover to `magnolia.ns.cloudflare.com` and `ray.ns.cloudflare.com`. The registration stays at Hover and renews October 15, 2027. There's no DNSSEC and no CAA record.
 - [x] After the switch: the .com registry and three public resolvers see Cloudflare, every record resolves as before, and a test email to and from contact@ passed SPF, DKIM (signed for parallelleaf.com), and DMARC.
 - [ ] Leave every record at Hover untouched until at least December 6, 2026.
-- [ ] In Cloudflare: email address obfuscation off (Scrape Shield), and Web Analytics left off, so Cloudflare never adds a script to the pages.
+- [ ] In Cloudflare, keep these off so the pages stay as built and the privacy policy stays true:
+  - email address obfuscation (Scrape Shield), which adds a script to pages with email addresses
+  - Web Analytics, Cloudflare's script-based analytics. It isn't set up, as of November 29.
+  - Bot Fight Mode and other bot-blocking features, which can set a cookie
+
+  Cloudflare's built-in request statistics (visits by country, browser, operating system, device type, user agent, and data center) can't be turned off. The privacy policy's Hosting section describes them.
 
 Mail is Fastmail: MX `us1`/`us2-smtp.messagingengine.com`, SPF, DKIM CNAMEs `fm1` to `fm3` (Fastmail rotates keys, so only one of the three holds a key at a time), and DMARC `p=none`. Google's verification is the CNAME `4areu57c23zx`.
 
@@ -70,7 +75,7 @@ Preview links answer unknown paths with a bare "Not found". Production serves th
    - Leave every mail record, the Google records, and `maskwell` exactly as they are.
 5. [ ] **Check:**
    - every page, the 404 page, and `/privacy.html` → `/privacy/`
-   - `curl -I https://parallelleaf.com/` shows the HSTS and content security policy headers
+   - `curl -I https://parallelleaf.com/` shows the HSTS and content security policy headers, and no `set-cookie` header
    - Fair Roll works, including its Copy button over HTTPS
    - the page source has no `/cdn-cgi/` script that Cloudflare added
    - mail still arrives, and a reply still passes SPF, DKIM, and DMARC
