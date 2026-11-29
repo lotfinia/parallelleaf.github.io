@@ -1,4 +1,4 @@
-/* Palette round, November 29, 2026: four schemes, one from each recolored leaf-mark icon, and a variant of Mist.
+/* Palette round, November 29, 2026: four schemes, one from each recolored leaf-mark icon, and two variants of Mist.
    Preview and development builds only (Base.astro links this file when the "Needs Parallel Leaf" notes show).
    This branch, schemes-review, is for review and is never merged.
 
@@ -70,9 +70,10 @@
 
   /* Mist: a light scheme on the icon's mist, with the icon's two greens as ink and accent.
      The nearest relative of the site as built: the same green family, turned to daylight.
-     Mist White, below, shares these tokens and swaps the page and card colors. */
+     Mist White and Fern, below, share these tokens and swap the page and card colors. */
   html[data-scheme='mist'],
-  html[data-scheme='mist-white'] {
+  html[data-scheme='mist-white'],
+  html[data-scheme='fern'] {
     --bg: #edf2ee;      /* the icon's ground */
     --fg: #10261f;      /* the icon's deep green leaf; 14.1:1 on --bg */
     --muted: #4b6057;   /* oklch(0.47 0.03 165); 6.0:1 on --bg, 5.5:1 on --well */
@@ -87,15 +88,23 @@
   }
   /* Mist White: Mist with the page and cards swapped, as solid colors. --bg can't take the translucent card white,
      because it's also the text on green fills: white at 60% over the Copy button's green is 3.3:1. */
-  html[data-scheme='mist-white'] {
+  html[data-scheme='mist-white'],
+  html[data-scheme='fern'] {
     --bg: #f8faf8;      /* what Mist's cards render as. Text 15.2:1, muted 6.4:1, accent 5.9:1; Copy's text 5.9:1 */
     --surface: #edf2ee; /* the icon's mist: the cards sink into the page instead of resting on it */
+  }
+  /* Fern: Mist White with a more vivid green, so the accent reads as green at a glance. At the icon's hue (159°) and
+     this lightness, the screen's gamut stops at chroma 0.110, and Mist's accent is already 0.105, so Fern moves 9°
+     toward pure green to reach 0.132. Same lightness, so the same contrast as Mist White. */
+  html[data-scheme='fern'] {
+    --accent: #007132;  /* oklch(0.48 0.132 150); 5.9:1 on --bg, 5.4:1 on cards, 5.0:1 on --well; Copy's text 5.9:1 */
   }
   /* In these schemes the mark's tile is the page's own color, so a 1px ring in the rule color sets it off, as the
      cards are. 22.5% matches the tile's corner radius. */
   html[data-scheme='cream'] .brand img,
   html[data-scheme='mist'] .brand img,
-  html[data-scheme='mist-white'] .brand img { border-radius: 22.5%; box-shadow: 0 0 0 1px var(--rule); }
+  html[data-scheme='mist-white'] .brand img,
+  html[data-scheme='fern'] .brand img { border-radius: 22.5%; box-shadow: 0 0 0 1px var(--rule); }
 }
 
 /* The switch panel (scheme-switch.js). Its styles live here because the site's security policy blocks

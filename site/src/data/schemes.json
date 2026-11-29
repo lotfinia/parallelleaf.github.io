@@ -41,6 +41,14 @@
       "theme": "#f8faf8",
       "mark": "/schemes/mist-mark.png",
       "source": "Mist with the page and cards swapped: a near-white page #f8faf8, mist cards #edf2ee"
+    },
+    {
+      "id": "fern",
+      "name": "Fern",
+      "chip": ["#f8faf8", "#007132"],
+      "theme": "#f8faf8",
+      "mark": "/schemes/mist-mark.png",
+      "source": "Mist White with a more vivid green accent, #007132"
     }
   ]
 }
