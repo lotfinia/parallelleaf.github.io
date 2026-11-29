@@ -19,6 +19,7 @@ Fair Roll is the passphrase and password generator at https://parallelleaf.com/f
 - `generator.js`: the logic, with no page code: unbiased random numbers from `crypto.getRandomValues`, passphrases, passwords, exact bit counts, time-to-guess estimates
 - `app.js`: page code. Settings live in the URL fragment (after `#`), which browsers never send to the server. Generated values are never stored or put in the URL.
 - `eff-large.js`: EFF's large wordlist (7,776 words, CC BY 4.0), generated from the source file. Don't edit it by hand.
+- `social-card.png`: the 1200×630 image shown when someone shares a link. Its source is `_tools/social-card.html`: serve the site locally, open that page at exactly 1200×630, and save a screenshot over the PNG.
 
 ### Wordlist
 
