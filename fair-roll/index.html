@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Only files from this site can load, and the page can't make network requests of its own.
+       GitHub Pages can't send headers, so the policy is set here. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Fair Roll · Passphrase Generator · Parallel Leaf</title>
+  <meta name="description" content="Fair Roll makes strong passphrases and passwords in your browser. Every pick is unbiased, and nothing you generate leaves the page.">
+  <link rel="canonical" href="https://parallelleaf.com/fair-roll/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Parallel Leaf">
+  <meta property="og:title" content="Fair Roll · Passphrase Generator">
+  <meta property="og:description" content="Strong passphrases and passwords, made in your browser. Nothing you generate leaves the page.">
+  <meta property="og:url" content="https://parallelleaf.com/fair-roll/">
+  <meta property="og:image" content="https://parallelleaf.com/fair-roll/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Fair Roll by Parallel Leaf, with a sample passphrase rated Strong at 83 bits.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0F4A32">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="preload" href="../fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="fair-roll.css">
+  <script src="eff-large.js" defer></script>
+  <script src="generator.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="wrap site-head">
+    <a class="brand" href="../">
+      <img src="../assets/icon.png" alt="">
+      <span>Parallel Leaf</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../web-design/">Web design</a>
+      <a href="../apps/">Apps</a>
+    </nav>
+  </header>
+
+  <main class="wrap page tool">
+
+    <h1>Fair Roll</h1>
+    <p class="intro">A passphrase and password generator. Every pick is unbiased, it all happens in your browser, and nothing you generate leaves this page.</p>
+
+    <noscript>
+      <p class="notice">This generator runs in your browser and needs JavaScript. To make a passphrase without it, roll five dice for each word and look up the number in <a href="https://www.eff.org/dice">EFF’s wordlist</a>.</p>
+    </noscript>
+
+    <div class="generator" id="generator" hidden>
+      <fieldset class="segmented modes">
+        <legend class="visually-hidden">Make a</legend>
+        <label><input type="radio" name="mode" value="passphrase" checked> Passphrase</label>
+        <label><input type="radio" name="mode" value="password"> Password</label>
+      </fieldset>
+
+      <section class="result" aria-label="Result">
+        <p class="secret" id="secret" translate="no"></p>
+        <p class="summary" id="summary"><strong id="rating"></strong> · <span id="bits"></span> · <span id="length"></span></p>
+        <p class="error" id="error" hidden></p>
+        <div class="actions">
+          <button type="button" class="button primary" id="copy">Copy</button>
+          <button type="button" class="button" id="regenerate">New passphrase</button>
+        </div>
+      </section>
+      <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
+
+      <form class="options" id="options" autocomplete="off">
+        <fieldset id="passphrase-options">
+          <legend>Options</legend>
+          <div class="field">
+            <label for="words">Words</label>
+            <div class="stepper">
+              <button type="button" data-step="-1" data-target="words" aria-label="Fewer words"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+              <input type="number" id="words" name="words" min="3" max="12" value="6" inputmode="numeric">
+              <button type="button" data-step="1" data-target="words" aria-label="More words"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="separator">Separator</label>
+            <span class="select">
+              <select id="separator" name="sep">
+                <option value="hyphen">Hyphen -</option>
+                <option value="space">Space</option>
+                <option value="period">Period .</option>
+                <option value="underscore">Underscore _</option>
+                <option value="none">None</option>
+                <option value="digit">Random digit</option>
+                <option value="symbol">Random symbol</option>
+                <option value="mixed">Random digit or symbol</option>
+              </select>
+            </span>
+          </div>
+          <p class="note" id="separator-note" hidden></p>
+          <label class="field"><span>Capitalize words</span><input type="checkbox" id="caps" name="caps" checked></label>
+          <label class="field"><span>Add a number</span><input type="checkbox" id="num" name="num" checked></label>
+          <label class="field"><span>Add a symbol</span><input type="checkbox" id="sym" name="sym"></label>
+          <p class="note" id="sym-note" hidden></p>
+        </fieldset>
+
+        <fieldset id="password-options" hidden>
+          <legend>Options</legend>
+          <div class="field">
+            <label for="len">Length</label>
+            <div class="stepper">
+              <button type="button" data-step="-1" data-target="len" aria-label="Shorter"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+              <input type="number" id="len" name="len" min="8" max="128" value="20" inputmode="numeric">
+              <button type="button" data-step="1" data-target="len" aria-label="Longer"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>
+            </div>
+          </div>
+          <label class="field"><span>Uppercase <span class="sample">A–Z</span></span><input type="checkbox" id="upper" name="upper" checked></label>
+          <label class="field"><span>Lowercase <span class="sample">a–z</span></span><input type="checkbox" id="lower" name="lower" checked></label>
+          <label class="field"><span>Numbers <span class="sample">0–9</span></span><input type="checkbox" id="digits" name="digits" checked></label>
+          <label class="field"><span>Symbols</span><input type="checkbox" id="symbols" name="symbols" checked></label>
+          <label class="field"><span>Avoid look-alikes <span class="sample">I l 1 O 0 |</span></span><input type="checkbox" id="similar" name="similar"></label>
+          <p class="note" id="password-note" hidden></p>
+        </fieldset>
+
+        <fieldset class="symbols" id="symbol-options">
+          <legend>Symbols</legend>
+          <p class="hint" id="symbols-hint">If a site limits which symbols you can use, paste its rule here.</p>
+          <div class="segmented small" role="radiogroup" aria-label="Symbol rule">
+            <label><input type="radio" name="symmode" value="except" checked> Anything except these</label>
+            <label><input type="radio" name="symmode" value="only"> Only these</label>
+          </div>
+          <input type="text" class="symtext" id="symtext" name="symtext" aria-label="Symbols" aria-describedby="symbols-hint" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off">
+          <p class="hint" id="chips-label"></p>
+          <ul class="chips" id="chips" aria-labelledby="chips-label"></ul>
+          <button type="button" class="link" id="symbols-reset">Reset symbols</button>
+        </fieldset>
+      </form>
+
+      <section class="strength" aria-labelledby="strength-heading">
+        <h2 id="strength-heading">Strength</h2>
+        <div class="rows">
+          <div class="row">
+            <span class="label">Weak protection</span>
+            <span class="value"><strong id="time-fast"></strong><small>If a site stores passwords with a fast hash, such as MD5, and its database is stolen: a trillion guesses a second.</small></span>
+          </div>
+          <div class="row">
+            <span class="label">Strong protection</span>
+            <span class="value"><strong id="time-slow"></strong><small>If the site uses a slow hash, such as bcrypt or Argon2: 100,000 guesses a second.</small></span>
+          </div>
+          <div class="row">
+            <span class="label">Length</span>
+            <span class="value" id="length-check"></span>
+          </div>
+          <div class="row">
+            <span class="label">Contains</span>
+            <span class="value" id="contains"></span>
+          </div>
+        </div>
+      </section>
+
+      <details class="dice" id="dice">
+        <summary>
+          <span>Dice rolls</span>
+          <!-- The open/closed state is announced by the browser, so the visible Show/Hide is hidden from screen readers. -->
+          <span class="disclosure" aria-hidden="true"><span class="when-closed">Show</span><span class="when-open">Hide</span></span>
+        </summary>
+        <p>Each word is the one EFF’s list gives for a roll of five dice. To check them, or to make a passphrase with real dice, use the list at <a href="https://www.eff.org/dice">eff.org/dice</a>.</p>
+        <ol class="dice-list" id="dice-list"></ol>
+      </details>
+    </div>
+
+    <section class="explainer">
+      <h2>Which one to use</h2>
+      <p>Use a <strong>passphrase</strong> for anything you type from memory: your password manager, your computer or phone, an encrypted disk. Six words is a strong default. Use seven or more if it protects encrypted data someone could copy and attack at their leisure, like a password manager vault.</p>
+      <p>Use a <strong>password</strong> for everything your password manager fills in for you. Twenty random characters is plenty.</p>
+      <p>Use a different one for every account. Where a site offers passkeys, use them instead: they can’t be phished.</p>
+
+      <h2>How it works</h2>
+      <p>Each word is picked at random from the Electronic Frontier Foundation’s list of 7,776 words, using your browser’s cryptographic random number generator. That’s the same as rolling five dice per word, the Diceware method, and each word adds about 12.9 bits. Passwords pick each character the same way. That’s where the name comes from: as with fair dice, no word or character is more likely than any other.</p>
+      <p>The strength figures assume an attacker knows exactly how the passphrase was made: the wordlist and every setting. So capitalizing every word or putting hyphens between them adds nothing; only random choices count. Times are averages, which is half of all the possibilities.</p>
+
+      <h2>Numbers and symbols</h2>
+      <p>NIST’s current guidelines (<a href="https://pages.nist.gov/800-63-4/sp800-63b.html">SP 800-63B-4</a>, 2025) tell sites to require at least 15 characters and not to demand a mix of character types. Many sites still do, so this page adds a number by default and can add symbols. They get you past those rules, but it’s the length that makes a passphrase strong.</p>
+      <p>If a site only accepts certain symbols, or rejects some, paste its rule into Symbols and choose “Only these” or “Anything except these.” Then check the symbols shown under the box, because rules often contain commas or colons that aren’t meant as symbols.</p>
+
+      <h2>Private by design</h2>
+      <p>Everything happens in your browser. The page makes no network requests after it loads, so it keeps working offline, and its content security policy stops it from contacting any other site. Nothing is stored. Your settings live only in the page address after the # sign, which browsers never send to a server, so you can bookmark them.</p>
+
+      <h2>Credits</h2>
+      <p>Wordlist by the <a href="https://www.eff.org/dice">Electronic Frontier Foundation</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The Diceware method is by <a href="https://theworld.com/~reinhold/diceware.html">Arnold Reinhold</a>, and Diceware is his trademark. Fair Roll isn’t affiliated with either.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>© Parallel Leaf LLC</span>
+    <a href="../privacy.html">Privacy policy</a>
+  </footer>
+</body>
+</html>

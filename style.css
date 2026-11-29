@@ -9,9 +9,10 @@
 :root {
   --bg: #0F4A32;
   --fg: #FFFFFF;
-  --muted: #E3F1E8;
+  --muted: #B0D0BD; /* 6.2:1 on --bg, clearly a step below white */
   --accent: #B8E86B;
   --rule: rgba(255, 255, 255, 0.3);
+  --surface: rgba(255, 255, 255, 0.05);
   color-scheme: dark;
 }
 
@@ -19,6 +20,10 @@
 
 html { background: var(--bg); }
 
+::selection { background: var(--accent); color: var(--bg); }
+
+/* Type sizes are in rem so they follow the reader's default font size.
+   Comments give the value at the 16px default. */
 body {
   margin: 0;
   min-height: 100vh;
@@ -27,10 +32,14 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: "Urbanist", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  font-size: 19px;
+  font-size: 1.1875rem; /* 19px */
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+
+p { text-wrap: pretty; }
+
+.nowrap { white-space: nowrap; }
 
 a { color: var(--fg); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 a:hover { color: var(--accent); }
@@ -54,33 +63,162 @@ main.wrap {
 }
 
 .brand { display: flex; align-items: center; gap: 16px; text-decoration: none; }
-.brand img { width: 64px; height: 64px; display: block; }
-.brand span, h1.brand-name { margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
+.brand img, .brand-mark { width: 64px; height: 64px; display: block; flex: none; }
+/* The 404 page draws the mark from CSS so its URL resolves relative to this file at any path depth. */
+.brand-mark { background: url("assets/icon.png") center / contain no-repeat; }
+/* 44px from about 400px wide; scales down so the wordmark stays on one line at 320px. */
+.brand span, h1.brand-name { margin: 0; font-size: clamp(2.125rem, 11vw, 2.75rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
 
-.lead { margin: 0; font-size: 28px; line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
+.lead { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.5vw, 1.75rem); line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
 
 .rows { display: flex; flex-direction: column; border-top: 1.5px solid var(--fg); }
 .row {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px;
   padding: 20px 0; border-bottom: 1px solid var(--rule);
 }
-.row .label { font-size: 15px; font-weight: 600; color: var(--muted); min-width: 96px; }
+.row .label { font-size: 0.9375rem; font-weight: 600; color: var(--muted); min-width: 96px; }
 .row .value { flex: 1 1 260px; }
 .row a { font-weight: 700; }
+
+/* Home page */
+main.home { gap: 80px; }
+.home-head { display: flex; flex-direction: column; gap: 56px; }
+
+/* The two ways in: web design and apps. The heading's link covers the whole card. */
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.door {
+  position: relative;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 24px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface);
+}
+.door:hover { border-color: var(--accent); }
+.door:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.door .eyebrow { font-size: 0.9375rem; font-weight: 600; color: var(--muted); }
+.door h2 { margin: 0; font-size: clamp(1.75rem, 1.5rem + 1vw, 2.125rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.door h2 a { text-decoration: none; }
+.door h2 a:focus-visible { outline: none; }
+.door h2 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.door:hover h2 a { color: var(--fg); }
+.door p { margin: 0; }
+.door .more { margin-top: auto; padding-top: 8px; font-weight: 700; color: var(--accent); }
+
+/* Header on every page except home and 404: the small mark and two links.
+   There's no build step, so it's copied by hand into each page. On phones the links wrap under the mark. */
+.site-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px;
+  padding-top: clamp(64px, 14vh, 120px);
+}
+.site-head + main.wrap { padding-top: 0; }
+.site-head .brand img { width: 40px; height: 40px; }
+.site-head .brand span { font-size: 1.625rem; }
+.site-nav { display: flex; gap: 28px; }
+.site-nav a { position: relative; font-size: 1rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+.site-nav a::after { content: ""; position: absolute; inset: -12px -8px; }
+.site-nav a:hover { color: var(--accent); }
+.site-nav a[aria-current="page"] { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+
+/* Web design and Apps pages */
+main.detail { gap: 72px; }
+.detail-head h1 { margin: 48px 0 16px; font-size: clamp(2.5rem, 2rem + 2.5vw, 3.25rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.standfirst { margin: 0; max-width: 46ch; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.4375rem); line-height: 1.45; }
+
+/* Sections shared by the home, Web design, and Apps pages */
+.section { display: flex; flex-direction: column; gap: 28px; }
+.section-head { border-top: 1.5px solid var(--fg); padding-top: 24px; }
+.section-head h2 { margin: 0; font-size: clamp(1.75rem, 1.5rem + 1vw, 2.125rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.section-head p { margin: 12px 0 0; max-width: 58ch; }
+
+.products, .steps, .includes { list-style: none; margin: 0; padding: 0; }
+
+.products { display: flex; flex-direction: column; gap: 16px; }
+.product {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 24px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface);
+}
+.product-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.product h2 { margin: 0; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+.product p { margin: 0; }
+.tag {
+  font-size: 0.8125rem; font-weight: 600; line-height: 1.4; color: var(--accent);
+  padding: 3px 10px; border: 1px solid currentColor; border-radius: 999px;
+}
+.facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px 24px;
+  margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--rule);
+}
+.facts dt { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-size: 1rem; line-height: 1.4; }
+
+.steps { counter-reset: step; border-top: 1px solid var(--rule); }
+.steps li {
+  counter-increment: step;
+  display: grid; grid-template-columns: 2.25rem 1fr; column-gap: 12px;
+  padding: 20px 0; border-bottom: 1px solid var(--rule);
+}
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  grid-row: 1 / span 2;
+  font-size: 1rem; font-weight: 700; line-height: 1.75rem; color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.steps h3 { margin: 0 0 4px; font-size: 1.1875rem; font-weight: 700; line-height: 1.75rem; }
+.steps p { margin: 0; }
+
+.includes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.includes li { padding: 20px 24px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); }
+.includes h3 { margin: 0 0 6px; font-size: 1.0625rem; font-weight: 700; line-height: 1.35; }
+.includes p { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--muted); }
+
+.cta {
+  align-self: flex-start;
+  font-size: clamp(1.25rem, 0.9rem + 2vw, 1.75rem); font-weight: 700; letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+/* Standalone links get a hit area at least 44px tall without moving anything. */
+.row a, footer a, .product h2 a, .cta { position: relative; }
+.row a::after, footer a::after, .product h2 a::after, .cta::after { content: ""; position: absolute; inset: -12px -6px; }
 
 footer.wrap {
   padding-top: 24px;
   padding-bottom: max(40px, env(safe-area-inset-bottom));
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
-  font-size: 14px; color: var(--muted);
+  font-size: 0.875rem; color: var(--muted);
 }
 footer a { color: var(--muted); }
 
-/* Privacy page */
-main.policy { gap: 0; }
-.policy .brand img { width: 40px; height: 40px; }
-.policy .brand span { font-size: 26px; }
-.policy h1 { margin: 48px 0 8px; font-size: 40px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }
-.policy h2 { margin: 40px 0 8px; font-size: 22px; font-weight: 700; }
-.policy p { margin: 0 0 12px; max-width: 62ch; }
-.policy .effective { color: var(--muted); font-size: 16px; }
+/* Secondary pages: privacy policy, 404 */
+main.page { gap: 0; }
+.page .brand img, .page .brand-mark { width: 40px; height: 40px; }
+.page .brand span { font-size: 1.625rem; }
+.page h1 { margin: 48px 0 8px; font-size: 2.5rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; text-wrap: balance; }
+.page h2 { margin: 40px 0 8px; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+.page p { margin: 0 0 12px; max-width: 62ch; }
+.page .rows { margin-top: 32px; }
+.policy .effective { color: var(--muted); font-size: 1rem; }
+
+@media print {
+  :root {
+    --bg: #FFFFFF;
+    --fg: #000000;
+    --muted: #4D4D4D;
+    --accent: #000000;
+    --rule: #BBBBBB;
+    --surface: transparent;
+    color-scheme: light;
+    font-size: 9.5pt; /* body prints at about 11pt */
+  }
+  @page { margin: 18mm 20mm; }
+  body { min-height: 0; }
+  .wrap { max-width: none; padding-left: 0; padding-right: 0; }
+  main.wrap { padding-top: 0; padding-bottom: 12pt; }
+  .site-head { padding-top: 0; }
+  .site-nav { display: none; }
+  .page h2, .section-head { break-after: avoid; }
+  main.home, main.detail { gap: 28pt; }
+  .door, .product, .steps li, .includes li { break-inside: avoid; }
+  .door .more { display: none; }
+  .page p { orphans: 3; widows: 3; }
+  .page p a[href^="http"]::after { content: " (" attr(href) ")"; color: var(--muted); overflow-wrap: anywhere; }
+  footer.wrap { padding-top: 12pt; padding-bottom: 0; }
+}

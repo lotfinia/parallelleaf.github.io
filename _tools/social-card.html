@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Source for fair-roll/social-card.png, the 1200x630 image shown when someone shares a link to Fair Roll.
+     To regenerate: serve the site locally, open this page at exactly 1200x630, screenshot it, and save the
+     PNG over fair-roll/social-card.png. The sample passphrase is made of real EFF words. -->
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <title>Fair Roll social card</title>
+  <style>
+    @font-face {
+      font-family: "Urbanist";
+      font-weight: 400 800;
+      src: url("../fonts/urbanist-latin.woff2") format("woff2");
+    }
+    :root {
+      --bg: #0F4A32;
+      --well: #0A3826;
+      --fg: #FFFFFF;
+      --muted: #B0D0BD;
+      --accent: #B8E86B;
+      --symbol: #9FD4FF;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      width: 1200px; height: 630px; overflow: hidden;
+      background: var(--bg); color: var(--fg);
+      font-family: "Urbanist", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      height: 100%; padding: 64px 80px 72px;
+      display: flex; flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand img { width: 48px; height: 48px; display: block; }
+    h1 { margin: auto 0 0; font-size: 136px; font-weight: 700; letter-spacing: -0.035em; line-height: 0.95; }
+    .tagline { margin: 20px 0 44px; font-size: 36px; font-weight: 500; letter-spacing: -0.01em; color: var(--muted); }
+    .well {
+      padding: 30px 40px 28px; border-radius: 22px; background: var(--well);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .secret { font-family: var(--mono); font-size: 34px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+    .digit { color: var(--accent); }
+    .symbol { color: var(--symbol); }
+    .summary { font-size: 24px; color: var(--muted); }
+    .summary strong { color: var(--accent); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand"><img src="../assets/icon.png" alt="">Parallel Leaf</div>
+    <h1>Fair Roll</h1>
+    <p class="tagline">Strong passphrases. Nothing leaves your browser.</p>
+    <div class="well">
+      <div class="secret">Velvet<span class="symbol">-</span>Mammal<span class="digit">3</span><span class="symbol">-</span>Coastal<span class="symbol">-</span>Unwind<span class="symbol">-</span>Harbor<span class="symbol">-</span>Lantern</div>
+      <div class="summary"><strong>Strong</strong> · 83 bits · 44 characters</div>
+    </div>
+  </div>
+</body>
+</html>
