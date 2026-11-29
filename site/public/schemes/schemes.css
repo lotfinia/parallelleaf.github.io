@@ -8,26 +8,34 @@
    scheme-switch.js along with theme-color. */
 
 @media screen {
-  /* Sky: the navy icon's ground as the page, with sky-blue text where the site as built has white.
-     Links and buttons take a paler sky, so hovers have something to change to. The icon's orange marks Fair Roll's
-     digits, and its symbols are white, so words, digits, and symbols stay three colors for color-blind readers too.
-     (It replaces Navy, white text with an orange accent, which read too much like the site as built. An earlier Sky,
-     the reverse of this one, is in commit 31b45ef; Navy is in 72ac2ff.) */
+  /* Sky: the navy icon's two blues. The icon's sky is the page, its navy the text, and a lighter sky (#72bcf5)
+     fills buttons and highlights what's under the pointer. The mark's navy tile stands out on the sky.
+     The lighter sky is 1.35:1 on the page, so it can't be text (4.5:1) or a focus ring (3:1) there: links,
+     text-sized accents, and focus rings are navy, and the lighter sky always sits under navy text (8.0:1).
+     The icon's orange, deepened, marks Fair Roll's digits.
+     Earlier versions: Navy (white text and an orange accent on navy) in commit 72ac2ff; navy text on a lighter
+     sky in 31b45ef; sky text on navy in c84b16a. */
   html[data-scheme='sky'] {
-    --bg: #0f1f3c;      /* the icon's navy, so its tile needs the ring below */
-    --fg: #72bcf5;      /* oklch(0.77 0.11 243), the icon's sky #4ca2e1 a step lighter: 8.0:1 on --bg, where the
-                           icon's own sky is 5.9:1 and leaves no room for a muted text color */
-    --muted: #6e97bb;   /* oklch(0.66 0.07 245); 5.3:1 on --bg, 4.8:1 on cards */
-    --accent: #aedeff;  /* oklch(0.88 0.07 240), a pale sky; 11.5:1 on --bg */
-    --rule: rgba(114, 188, 245, 0.35);
-    --surface: rgba(114, 188, 245, 0.06);
-    --well: #07132a;    /* oklch(0.19 0.05 261), a deeper navy for Fair Roll's result and inputs */
-    --line: rgba(114, 188, 245, 0.6); /* 3.8:1 on --bg, 4.0:1 on --well */
-    --digit: #f08c39;   /* the icon's orange; 7.5:1 on --well */
-    --symbol: #FFFFFF;
-    --warn: #f59aa1;    /* oklch(0.78 0.11 15), a rose */
-    color-scheme: dark;
+    --bg: #4ca2e1;      /* the icon's sky */
+    --fg: #0f1f3c;      /* the icon's navy; 5.9:1 on --bg */
+    --muted: #0f1f3c;   /* navy too: at 5.9:1 there's no lighter navy that also passes 4.5:1, so secondary text
+                           is set apart by size and weight only */
+    --accent: #0f1f3c;  /* navy: text-sized accents, focus rings, the current-page underline */
+    --fill: #72bcf5;    /* Sky only: button fills and hover highlights, always under navy text */
+    --rule: rgba(15, 31, 60, 0.35);
+    --surface: rgba(255, 255, 255, 0.2);
+    --well: #daeefe;    /* oklch(0.94 0.03 240), a pale sky for Fair Roll's result and inputs */
+    --line: #293f57;    /* oklch(0.36 0.05 252); 3.9:1 on --bg */
+    --digit: #a94800;   /* oklch(0.52 0.15 52), the icon's orange deepened to text; 4.9:1 on --well */
+    --symbol: #6941a1;  /* oklch(0.47 0.15 300), a violet; 6.1:1 on --well */
+    --warn: #62090f;    /* oklch(0.32 0.12 25), a deep red; 4.8:1 on --bg */
+    color-scheme: light;
   }
+  html[data-scheme='sky'] .button.primary,
+  html[data-scheme='sky'] .button:disabled:hover { background: var(--fill); border-color: var(--fill); color: var(--fg); }
+  html[data-scheme='sky'] .button:not(:disabled):hover { background: var(--fill); color: var(--fg); }
+  html[data-scheme='sky'] .button.primary:not(:disabled):hover { background: var(--fg); border-color: var(--fg); color: var(--fill); }
+  html[data-scheme='sky'] a:not(.brand):hover { background: var(--fill); }
 
   /* Sunset: a deep plum ground with the amber leaf as the accent. The orange leaf is Fair Roll's warning color. */
   html[data-scheme='sunset'] {
@@ -77,7 +85,6 @@
   }
   /* In these schemes the mark's tile is the page's own color, so a 1px ring in the rule color sets it off, as the
      cards are. 22.5% matches the tile's corner radius. */
-  html[data-scheme='sky'] .brand img,
   html[data-scheme='cream'] .brand img,
   html[data-scheme='mist'] .brand img { border-radius: 22.5%; box-shadow: 0 0 0 1px var(--rule); }
 }

@@ -5,10 +5,10 @@
     {
       "id": "sky",
       "name": "Sky",
-      "chip": ["#0f1f3c", "#72bcf5"],
-      "theme": "#0f1f3c",
+      "chip": ["#4ca2e1", "#0f1f3c"],
+      "theme": "#4ca2e1",
       "mark": "/schemes/sky-mark.png",
-      "source": "From the navy icon: navy #0f1f3c as the ground, sky #4ca2e1 as the text"
+      "source": "From the navy icon: sky #4ca2e1 as the ground, navy #0f1f3c as the text, a lighter sky #72bcf5 for buttons"
     },
     {
       "id": "sunset",
