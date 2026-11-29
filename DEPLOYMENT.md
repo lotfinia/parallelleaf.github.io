@@ -29,10 +29,17 @@ Mail is Fastmail: MX `us1`/`us2-smtp.messagingengine.com`, SPF, DKIM CNAMEs `fm1
 
 In the Cloudflare dashboard: **Workers & Pages → Create → Import a repository →** `lotfinia/parallelleaf.github.io`.
 
-- [ ] Worker name `parallelleaf-site` (it must match `name` in `wrangler.jsonc`).
-- [ ] Build command `npm ci && npm run build:ci`, root directory `site`, deploy command `npx wrangler deploy`, production branch `main`.
-- [ ] Build watch paths `site/*` and `wrangler.jsonc`, so documentation-only merges don't rebuild production.
-- [ ] Non-production branch builds on. Each pull request then gets a preview link in a comment. Branch builds ignore the dashboard's build settings and run `npx wrangler preview` from the repository root with nothing installed, which is why `wrangler.jsonc` sits at the root with its own `build.command`.
+During setup:
+
+- [ ] Project name `parallelleaf-site` (it must match `name` in `wrangler.jsonc`).
+- [ ] Build command `npm ci && npm run build:ci`, deploy command `npx wrangler deploy`.
+- [ ] Under advanced settings, **Path** `site`. The setup form calls it Path; after setup, Settings → Build calls the same field Root directory.
+- [ ] The first production build fails, because `main` doesn't have the Astro site until the switch. That's expected: nothing deploys, and parallelleaf.com still points at GitHub Pages.
+
+After setup, in the Worker's Settings → Build:
+
+- [ ] **Build watch paths:** include `site/*, wrangler.jsonc`, exclude nothing, so documentation-only merges don't rebuild production. The setup form has no field for these.
+- [ ] **Branch control:** production branch `main`, and **Enable Preview Builds** checked. Preview builds run the build command, then the Preview command (default `npx wrangler preview`), and comment a preview link on the pull request. They start with the next push to a branch after this is set up. Branch builds ignore the dashboard's build settings and run from the repository root with nothing installed, which is why `wrangler.jsonc` sits at the root with its own `build.command`.
 - [ ] Check the Astro pull request's preview link page by page against the live site, at phone and desktop widths. Previews show the "Needs Parallel Leaf" notes; production never does.
 
 Preview links answer unknown paths with a bare "Not found". Production serves the 404 page.
