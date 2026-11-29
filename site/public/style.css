@@ -6,14 +6,22 @@
   src: url("fonts/urbanist-latin.woff2") format("woff2");
 }
 
+/* Colors: Mist Band, chosen in the palette round of November 29, 2026 (README, Colors). A near-white page with mist
+   cards, ink and accent from the mist leaf mark, and one deep-green band at the foot of every page. */
 :root {
-  --bg: #0F4A32;
-  --fg: #FFFFFF;
-  --muted: #B0D0BD; /* 6.2:1 on --bg, clearly a step below white */
-  --accent: #B8E86B;
-  --rule: rgba(255, 255, 255, 0.3);
-  --surface: rgba(255, 255, 255, 0.05);
-  color-scheme: dark;
+  --bg: #F8FAF8;      /* the page. Also the text on green fills: the Copy button, selected text */
+  --fg: #10261F;      /* the mark's deep green leaf; 15.2:1 on --bg, 14.1:1 on --surface */
+  --muted: #4B6057;   /* 6.4:1 on --bg, 6.0:1 on --surface */
+  --accent: #106F47;  /* the mark's green #17794E a step deeper, so it reads as text; 5.9:1 on --bg, 5.5:1 on --surface */
+  --rule: rgba(16, 38, 31, 0.35); /* hairlines and card borders, about 2.2:1 */
+  --surface: #EDF2EE; /* the cards: the mark's mist, set into the page */
+  /* The band (.band): the contact section and the footer, where the colors above flip */
+  --band: #10261F;
+  --band-fg: #F8FAF8;     /* 15.2:1 on --band */
+  --band-muted: #A5BFB0;  /* 8.1:1 */
+  --band-accent: #92DFA7; /* a mint for hover and focus; 10.1:1 */
+  --band-rule: rgba(248, 250, 248, 0.25);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -63,7 +71,9 @@ main.wrap {
 }
 
 .brand { display: flex; align-items: center; gap: 16px; text-decoration: none; }
-.brand img { width: 64px; height: 64px; display: block; flex: none; }
+/* The mark's tile is the page's own mist, so a 1px ring in the rule color sets it off, as the cards are.
+   22.5% matches the tile's corner radius. */
+.brand img { width: 64px; height: 64px; display: block; flex: none; border-radius: 22.5%; box-shadow: 0 0 0 1px var(--rule); }
 /* 44px from about 400px wide; scales down so the wordmark stays on one line at 320px. */
 .brand span, h1.brand-name { margin: 0; font-size: clamp(2.125rem, 11vw, 2.75rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
 
@@ -177,8 +187,27 @@ main.detail { gap: 72px; }
 .row a, footer a, .product h2 a, .cta { position: relative; }
 .row a::after, footer a::after, .product h2 a::after, .cta::after { content: ""; position: absolute; inset: -12px -6px; }
 
+/* The deep-green band at the foot of every page: the contact section on the home, Web design, and Apps pages, and the
+   footer on every page. Inside it the colors flip, so the text, links, rules, and focus rings follow on their own.
+   It reaches the full width without leaving the page's column: a box-shadow fills the sides and everything below,
+   and the clip keeps it from reaching up. The clip makes each band a stacking context, painted in page order, so
+   the footer's text stays on top of the contact section's band. */
+.band {
+  --bg: var(--band);
+  --fg: var(--band-fg);
+  --muted: var(--band-muted);
+  --accent: var(--band-accent);
+  --rule: var(--band-rule);
+  color: var(--fg);
+  background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax -100vmax);
+}
+.section.band { padding-top: 56px; }
+.band .section-head { border-top: 0; padding-top: 0; }
+
 footer.wrap {
-  padding-top: 24px;
+  padding-top: 32px;
   padding-bottom: max(40px, env(safe-area-inset-bottom));
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
   font-size: 0.875rem; color: var(--muted);
@@ -203,9 +232,17 @@ main.page { gap: 0; }
     --accent: #000000;
     --rule: #BBBBBB;
     --surface: transparent;
+    --band: #FFFFFF;
+    --band-fg: #000000;
+    --band-muted: #4D4D4D;
+    --band-accent: #000000;
+    --band-rule: #BBBBBB;
     color-scheme: light;
     font-size: 9.5pt; /* body prints at about 11pt */
   }
+  .band { box-shadow: none; clip-path: none; }
+  .section.band { padding-top: 0; }
+  .band .section-head { border-top: 1.5px solid var(--fg); padding-top: 24px; }
   @page { margin: 18mm 20mm; }
   body { min-height: 0; }
   .wrap { max-width: none; padding-left: 0; padding-right: 0; }

@@ -2,7 +2,7 @@
 // On the privacy policy itself, the footer links home instead.
 const onPrivacy = Astro.url.pathname === '/privacy/';
 ---
-<footer class="wrap">
+<footer class="wrap band">
   <span>© Parallel Leaf LLC</span>
   {onPrivacy ? <a href="/">Home</a> : <a href="/privacy/">Privacy policy</a>}
 </footer>

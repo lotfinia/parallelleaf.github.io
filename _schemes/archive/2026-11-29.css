@@ -1,0 +1,93 @@
+/* Palette round of November 29, 2026: every scheme in it, and the palette it replaced, rewritten against Mist Band as
+   built (site/public/style.css and fair-roll/fair-roll.css), so any one can come back.
+
+   Each block sets every color token in both files. To try one again, put this file behind a preview switch (the
+   round's switch is on the tag schemes/2026-11-29-sky-sunset-cream-mist) or move a block's values into the site's
+   own tokens. Marks are in marks/; the Mist schemes use the site's own assets/icon.png. Contrast notes are in the
+   tagged round's site/public/schemes/schemes.css.
+
+   Mist Band changed two things besides colors, and the schemes that came before it need both undone:
+   - the band: these schemes set its colors to their page's own, and the rules at the end put back the contact
+     section's top rule and spacing;
+   - the 1px ring around the mark: it's off for the schemes whose mark has a tile of its own color. */
+
+/* Forest: the site as built until November 29, 2026. Deep green with a lime accent. */
+html[data-scheme='forest'] {
+  --bg: #0F4A32; --fg: #FFFFFF; --muted: #B0D0BD; --accent: #B8E86B;
+  --rule: rgba(255, 255, 255, 0.3); --surface: rgba(255, 255, 255, 0.05);
+  --well: #0A3826; --line: rgba(255, 255, 255, 0.55); --symbol: #9FD4FF; --warn: #FFC08A;
+  color-scheme: dark; /* theme-color #0F4A32, mark marks/forest-mark.png */
+}
+
+/* Navy: the navy icon with white text and its orange as the accent. Dropped mid-round: too close to Forest. */
+html[data-scheme='navy'] {
+  --bg: #1B355B; --fg: #FFFFFF; --muted: #BACCE5; --accent: #FC9B49;
+  --rule: rgba(255, 255, 255, 0.3); --surface: rgba(255, 255, 255, 0.05);
+  --well: #0F1F3C; --line: rgba(255, 255, 255, 0.55); --symbol: #83C5F9; --warn: #F7A3A9;
+  color-scheme: dark; /* theme-color #1B355B, mark marks/navy-mark.png */
+}
+
+/* Sky: the navy icon's sky as the page, navy text, a lighter sky filling buttons and hovered links.
+   Earlier versions on the review branch: 31b45ef (navy on a lighter sky) and c84b16a (sky text on navy). */
+html[data-scheme='sky'] {
+  --bg: #4CA2E1; --fg: #0F1F3C; --muted: #0F1F3C; --accent: #0F1F3C; --fill: #72BCF5;
+  --rule: rgba(15, 31, 60, 0.35); --surface: rgba(255, 255, 255, 0.2);
+  --well: #DAEEFE; --line: #293F57; --digit: #A94800; --symbol: #6941A1; --warn: #62090F;
+  color-scheme: light; /* theme-color #4CA2E1, mark marks/navy-mark.png */
+}
+html[data-scheme='sky'] .button.primary,
+html[data-scheme='sky'] .button:disabled:hover { background: var(--fill); border-color: var(--fill); color: var(--fg); }
+html[data-scheme='sky'] .button:not(:disabled):hover { background: var(--fill); color: var(--fg); }
+html[data-scheme='sky'] .button.primary:not(:disabled):hover { background: var(--fg); border-color: var(--fg); color: var(--fill); }
+html[data-scheme='sky'] a:not(.brand):hover { background: var(--fill); }
+
+/* Sunset: a deep plum page with the sunset icon's amber as the accent and its orange as the warning color. */
+html[data-scheme='sunset'] {
+  --bg: #3C2851; --fg: #FFFFFF; --muted: #D0C4E0; --accent: #F4A424;
+  --rule: rgba(255, 255, 255, 0.3); --surface: rgba(255, 255, 255, 0.05);
+  --well: #2A1A3C; --line: rgba(255, 255, 255, 0.55); --symbol: #97C9FD; --warn: #F57E4B;
+  color-scheme: dark; /* theme-color #3C2851, mark marks/sunset-mark.png */
+}
+
+/* Cream: the cream icon's ground with cobalt as the accent and coral, deepened, as Fair Roll's symbols. */
+html[data-scheme='cream'] {
+  --bg: #FEF3E9; --fg: #16213A; --muted: #535E75; --accent: #2B52CA;
+  --rule: rgba(22, 33, 58, 0.35); --surface: rgba(255, 255, 255, 0.6);
+  --well: #F7E4D4; --line: #727A8D; --symbol: #B23B1D; --warn: #A02262;
+  color-scheme: light; /* theme-color #FEF3E9, mark marks/cream-mark.png */
+}
+
+/* Mist: Mist Band's colors on the icon's mist page, with white cards resting on it, and no band. */
+html[data-scheme='mist'] {
+  --bg: #EDF2EE; --surface: rgba(255, 255, 255, 0.6); /* theme-color #EDF2EE */
+}
+
+/* Mist White: Mist Band without the band. The runner-up. */
+html[data-scheme='mist-white'] { /* Mist Band's colors as they are; theme-color #F8FAF8 */ }
+
+/* Fern: Mist White with a more vivid green (159° to 150°, chroma 0.105 to 0.132).
+   Dropped: on screen it was indistinguishable from Mist White. */
+html[data-scheme='fern'] { --accent: #007132; }
+
+/* No band, for every scheme above: its colors are the page's own, and the contact section gets back its top rule. */
+:is(html[data-scheme='forest'], html[data-scheme='navy'], html[data-scheme='sky'], html[data-scheme='sunset'],
+    html[data-scheme='cream'], html[data-scheme='mist'], html[data-scheme='mist-white'], html[data-scheme='fern']) {
+  --band: var(--bg); --band-fg: var(--fg); --band-muted: var(--muted); --band-accent: var(--accent); --band-rule: var(--rule);
+}
+:is(html[data-scheme='forest'], html[data-scheme='navy'], html[data-scheme='sky'], html[data-scheme='sunset'],
+    html[data-scheme='cream'], html[data-scheme='mist'], html[data-scheme='mist-white'], html[data-scheme='fern']) .band {
+  box-shadow: none; clip-path: none;
+}
+:is(html[data-scheme='forest'], html[data-scheme='navy'], html[data-scheme='sky'], html[data-scheme='sunset'],
+    html[data-scheme='cream'], html[data-scheme='mist'], html[data-scheme='mist-white'], html[data-scheme='fern']) .section.band {
+  padding-top: 0;
+}
+:is(html[data-scheme='forest'], html[data-scheme='navy'], html[data-scheme='sky'], html[data-scheme='sunset'],
+    html[data-scheme='cream'], html[data-scheme='mist'], html[data-scheme='mist-white'], html[data-scheme='fern']) .band .section-head {
+  border-top: 1.5px solid var(--fg); padding-top: 24px;
+}
+
+/* No ring where the mark's tile is its own color. */
+:is(html[data-scheme='forest'], html[data-scheme='navy'], html[data-scheme='sky'], html[data-scheme='sunset']) .brand img {
+  box-shadow: none;
+}

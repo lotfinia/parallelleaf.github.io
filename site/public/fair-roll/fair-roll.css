@@ -1,11 +1,11 @@
 /* Fair Roll. Loaded after ../style.css and built on its tokens. */
 
 :root {
-  --well: #0A3826;     /* darker ground for the result and inputs */
-  --line: rgba(255, 255, 255, 0.55); /* control borders, 3:1 or more against both grounds */
-  --digit: var(--accent);            /* 9.2:1 on --well */
-  --symbol: #9FD4FF;   /* 8.3:1 on --well, 6.5:1 on --bg; a different hue from lime for color-blind readers */
-  --warn: #FFC08A;     /* 8.2:1 on --well, 6.4:1 on --bg */
+  --well: #E1EAE5;     /* recessed ground for the result and inputs */
+  --line: #707E77;     /* control borders: 4.1:1 on --bg, 3.5:1 on --well */
+  --digit: var(--accent);            /* 5.0:1 on --well */
+  --symbol: #5C46A7;   /* 5.9:1 on --well. A violet: blue would merge with the green digits for tritanopes */
+  --warn: #A14206;     /* 6.1:1 on --bg, 5.2:1 on --well */
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
