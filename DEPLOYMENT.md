@@ -27,7 +27,9 @@ Mail is Fastmail: MX `us1`/`us2-smtp.messagingengine.com`, SPF, DKIM CNAMEs `fm1
 - [x] `/privacy.html` redirects to `/privacy/` (`site/public/_redirects`).
 - [x] GitHub Actions runs `npm run check:all`'s checks on every pull request (`.github/workflows/check.yml`). Dependabot opens monthly update pull requests.
 
-## Phase 4: Workers Builds and preview links
+## Phase 4: Workers Builds and preview links ✅ November 29, 2026
+
+The `astro` branch's preview is at https://astro-parallelleaf-site.bob-74c.workers.dev/. Every branch gets its own at `<branch>-parallelleaf-site.bob-74c.workers.dev`, and Cloudflare's bot comments the status on the pull request.
 
 In the Cloudflare dashboard: **Workers & Pages → Create → Import a repository →** `lotfinia/parallelleaf.github.io`.
 
@@ -41,18 +43,18 @@ During setup:
 After setup, in the Worker's Settings → Builds. This Worker uses Cloudflare's newer previews model, so the section has two tabs, **Production** and **Previews Base**, each with its own settings. There's no "Branch control" row.
 
 - [x] **Production tab:** production branch `main`, and build watch paths include `site/*, wrangler.jsonc`, so documentation-only merges don't rebuild production. The setup form has no field for watch paths.
-- [x] **Previews Base tab:** **Builds for Preview branches** on (it was on by default), Preview command `npx wrangler preview`, watch paths `*`. Branch builds run from the repository root with nothing installed, which is why `wrangler.jsonc` sits at the root with its own `build.command`.
+- [x] **Previews Base tab:** **Builds for Preview branches** on (it was on by default), Preview command `npx wrangler preview`, watch paths `*`. Branch builds run from the repository root with nothing installed, which is why `wrangler.jsonc` sits at the root with its own `build.command`. `wrangler preview` also refuses to run unless `wrangler.jsonc` has a `previews` block, so it has an empty one.
 - [x] **No "This project is disconnected from your Git account" banner.** While it showed, Cloudflare could clone for a manual build but never heard about pushes, so nothing built. Fix it with **Manage** next to the Git repository: in GitHub's settings for the Cloudflare Workers and Pages app, include `lotfinia/parallelleaf.github.io` under Repository access. Fixed November 29.
 
 On the Worker's **Domains** tab, under Worker URL:
 
-- [ ] **Preview** (`*-parallelleaf-site.bob-74c.workers.dev`) switched on. Without it, preview branches build but produce no link.
+- [x] **Preview** (`*-parallelleaf-site.bob-74c.workers.dev`) switched on. Without it, preview branches build but produce no link. Cloudflare notes that anyone with a preview's address can visit it; previews are kept out of search engines by the pages' `noindex`, `robots.txt`, and an `X-Robots-Tag: noindex` header Cloudflare adds itself. "Enable Access" would put a login in front of them, and is left off.
 - [ ] Leave **Production** (`parallelleaf-site.bob-74c.workers.dev`) off until Phase 5.
 - **Don't use Add Domain before Phase 5.** Attaching parallelleaf.com is the switch itself. While the GitHub Pages records exist, Cloudflare refuses with "Hostname 'parallelleaf.com' already has externally managed DNS records," and deleting them first would take the site offline.
 
 Then:
 
-- [ ] Check the Astro pull request's preview link page by page against the live site, at phone and desktop widths. Previews show the "Needs Parallel Leaf" notes; production never does.
+- [x] Check the Astro pull request's preview link page by page against the live site, at phone and desktop widths. Previews show the "Needs Parallel Leaf" notes; production never does. Checked November 29: every element's position and size match the live site at 1280px and 375px on home, Web design, Apps, and Fair Roll. The headers, the `/privacy.html` redirect, and Fair Roll all work on Cloudflare, with no console errors and no scripts added by Cloudflare.
 
 Preview links answer unknown paths with a bare "Not found". Production serves the 404 page.
 
