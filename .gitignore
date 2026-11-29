@@ -1,6 +1,22 @@
-# macOS Finder metadata
+# macOS Finder metadata, and editors
 .DS_Store
+*.swp
+.idea/
 
 # Local tooling, not part of the site
 .claude/
 .impeccable/
+
+# Dependencies and build output
+node_modules/
+site/dist/
+site/.astro/
+site/.wrangler/
+.wrangler/
+
+# Local secrets and environment (keep the example)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*

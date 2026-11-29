@@ -1,39 +1,12 @@
-<!doctype html>
-<html lang="en-US">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Web design · Parallel Leaf</title>
-  <meta name="description" content="Parallel Leaf designs and builds websites for businesses and organizations, and takes care of the domains, email, and old links that usually go wrong.">
-  <link rel="canonical" href="https://parallelleaf.com/web-design/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Parallel Leaf">
-  <meta property="og:title" content="Web design · Parallel Leaf">
-  <meta property="og:description" content="Websites for businesses and organizations, designed and built with you, from the first conversation to launch day.">
-  <meta property="og:url" content="https://parallelleaf.com/web-design/">
-  <meta property="og:image" content="https://parallelleaf.com/assets/icon.png">
-  <meta property="og:image:width" content="256">
-  <meta property="og:image:height" content="256">
-  <meta property="og:image:alt" content="The Parallel Leaf mark: a leaf split down its midrib.">
-  <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#0F4A32">
-  <link rel="icon" type="image/png" href="../favicon.png">
-  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-  <link rel="preload" href="../fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css">
-</head>
-<body>
-  <header class="wrap site-head">
-    <a class="brand" href="../">
-      <img src="../assets/icon.png" alt="">
-      <span>Parallel Leaf</span>
-    </a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="../web-design/" aria-current="page">Web design</a>
-      <a href="../apps/">Apps</a>
-    </nav>
-  </header>
-
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base
+  title="Web design · Parallel Leaf"
+  description="Parallel Leaf designs and builds websites for businesses and organizations, and takes care of the domains, email, and old links that usually go wrong."
+  shareDescription="Websites for businesses and organizations, designed and built with you, from the first conversation to launch day."
+  nav
+>
   <main class="wrap detail">
     <header class="detail-head">
       <h1>Web design</h1>
@@ -100,10 +73,4 @@
       <a class="cta" href="mailto:contact@parallelleaf.com">contact@parallelleaf.com</a>
     </section>
   </main>
-
-  <footer class="wrap">
-    <span>© Parallel Leaf LLC</span>
-    <a href="../privacy.html">Privacy policy</a>
-  </footer>
-</body>
-</html>
+</Base>

@@ -1,0 +1,11 @@
+# Response headers for every page and file, sent by Cloudflare's static assets (DEPLOYMENT.md, Phase 3).
+# HSTS starts at one day. Raise it to a year (max-age=31536000) once the site has run on Cloudflare for a week
+# without trouble (Phase 6).
+# The security policy allows scripts, styles, images, and fonts from this site only, and stops other sites from
+# embedding any page. npm run check:inline fails the build if a page has anything inline that this would block.
+# Fair Roll's page adds its own, stricter policy in a meta tag (connect-src 'none').
+/*
+  Strict-Transport-Security: max-age=86400
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

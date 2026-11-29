@@ -1,0 +1,86 @@
+---
+// Every page: the head (title, description, canonical, link-preview tags, icons, the font and stylesheet), the
+// small header with the Web design and Apps links when `nav` is set, the page itself, and the footer.
+// style.css is a plain file in public/, linked here, so page-specific stylesheets in the "head" slot always come
+// after it in the cascade.
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface ShareImage { url: string; width: number; height: number; alt: string; type?: string }
+interface Props {
+  title: string;
+  description?: string;
+  /** The link-preview title and description, when they differ from the page's own. */
+  shareTitle?: string;
+  shareDescription?: string;
+  /** The link-preview image. The default is the 256px mark. */
+  shareImage?: ShareImage;
+  /** A large link preview, for pages with a 1200x630 card. */
+  largeCard?: boolean;
+  /** Pages that aren't real addresses (the 404 page): no canonical link, no preview tags, never indexed. */
+  noindex?: boolean;
+  /** The header with the Web design and Apps links. The home and 404 pages leave it out. */
+  nav?: boolean;
+}
+
+const mark: ShareImage = {
+  url: '/assets/icon.png',
+  width: 256,
+  height: 256,
+  alt: 'The Parallel Leaf mark: a leaf split down its midrib.',
+};
+const {
+  title,
+  description,
+  shareTitle = title,
+  shareDescription = description,
+  shareImage = mark,
+  largeCard = false,
+  noindex = false,
+  nav = false,
+} = Astro.props;
+
+// Search engines only see the site when the production build sets PUBLIC_INDEXABLE=true (DEPLOYMENT.md, Phase 5).
+// Every other build, including previews and local builds, says noindex.
+const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true' && !noindex;
+const canonical = noindex ? null : new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(shareImage.url, Astro.site).href;
+---
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <slot name="head-first" />
+  <title>{title}</title>
+  {description && <meta name="description" content={description}>}
+  {canonical && <link rel="canonical" href={canonical}>}
+  {canonical && (
+    <>
+      <meta property="og:type" content="website">
+      <meta property="og:site_name" content="Parallel Leaf">
+      <meta property="og:title" content={shareTitle}>
+      {shareDescription && <meta property="og:description" content={shareDescription}>}
+      <meta property="og:url" content={canonical}>
+      <meta property="og:image" content={image}>
+      {shareImage.type && <meta property="og:image:type" content={shareImage.type}>}
+      <meta property="og:image:width" content={String(shareImage.width)}>
+      <meta property="og:image:height" content={String(shareImage.height)}>
+      <meta property="og:image:alt" content={shareImage.alt}>
+      <meta name="twitter:card" content={largeCard ? 'summary_large_image' : 'summary'}>
+    </>
+  )}
+  {!indexable && <meta name="robots" content="noindex">}
+  <meta name="theme-color" content="#0F4A32">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <slot name="head" />
+</head>
+<body>
+  {nav && <Header />}
+  <slot />
+  <Footer />
+</body>
+</html>

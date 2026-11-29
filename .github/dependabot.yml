@@ -1,0 +1,25 @@
+# Monthly update pull requests (DEPLOYMENT.md, Phase 3). Minor and patch updates arrive grouped in
+# one pull request per ecosystem; major versions come one at a time so each can be read on its own.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: monthly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # @astrojs/check 0.9.12 accepts TypeScript ^5 or ^6 only, so TypeScript 7 can't install
+      # (checked November 23, 2026). Remove this once @astrojs/check supports 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

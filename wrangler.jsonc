@@ -1,0 +1,18 @@
+{
+  "$schema": "./site/node_modules/wrangler/config-schema.json",
+  // parallelleaf.com is served as static files from site/dist, with no Worker code of its own: every request goes
+  // straight to the files. Headers and redirects come from site/public/_headers and site/public/_redirects.
+  // This config sits at the repository root so it works however Cloudflare runs it: production builds run in site/
+  // (Wrangler finds this file by looking upwards), and branch previews run here with no build step of their own.
+  "name": "parallelleaf-site",
+  "compatibility_date": "2026-11-29",
+  // Wrangler runs this before deploying or creating a preview. It installs dependencies if needed, then builds the
+  // site: with the "Needs Parallel Leaf" notes on branches, clean on main.
+  "build": {
+    "command": "node \"$(git rev-parse --show-toplevel)/site/scripts/ci-build.mjs\""
+  },
+  "assets": {
+    "directory": "./site/dist",
+    "not_found_handling": "404-page"
+  }
+}

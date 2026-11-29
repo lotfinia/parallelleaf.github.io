@@ -1,48 +1,28 @@
-<!doctype html>
-<html lang="en-US">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Only files from this site can load, and the page can't make network requests of its own.
-       GitHub Pages can't send headers, so the policy is set here. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="referrer" content="no-referrer">
-  <title>Fair Roll · Passphrase Generator · Parallel Leaf</title>
-  <meta name="description" content="Fair Roll makes strong passphrases and passwords in your browser. Every pick is unbiased, and nothing you generate leaves the page.">
-  <link rel="canonical" href="https://parallelleaf.com/fair-roll/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Parallel Leaf">
-  <meta property="og:title" content="Fair Roll · Passphrase Generator">
-  <meta property="og:description" content="Strong passphrases and passwords, made in your browser. Nothing you generate leaves the page.">
-  <meta property="og:url" content="https://parallelleaf.com/fair-roll/">
-  <meta property="og:image" content="https://parallelleaf.com/fair-roll/social-card.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Fair Roll by Parallel Leaf, with a sample passphrase rated Strong at 83 bits.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0F4A32">
-  <link rel="icon" type="image/png" href="../favicon.png">
-  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-  <link rel="preload" href="../fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="fair-roll.css">
-  <script src="eff-large.js" defer></script>
-  <script src="generator.js" defer></script>
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <header class="wrap site-head">
-    <a class="brand" href="../">
-      <img src="../assets/icon.png" alt="">
-      <span>Parallel Leaf</span>
-    </a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="../web-design/">Web design</a>
-      <a href="../apps/">Apps</a>
-    </nav>
-  </header>
-
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base
+  title="Fair Roll · Passphrase Generator · Parallel Leaf"
+  description="Fair Roll makes strong passphrases and passwords in your browser. Every pick is unbiased, and nothing you generate leaves the page."
+  shareTitle="Fair Roll · Passphrase Generator"
+  shareDescription="Strong passphrases and passwords, made in your browser. Nothing you generate leaves the page."
+  shareImage={{ url: '/fair-roll/social-card.png', type: 'image/png', width: 1200, height: 630, alt: 'Fair Roll by Parallel Leaf, with a sample passphrase rated Strong at 83 bits.' }}
+  largeCard
+  nav
+>
+  <Fragment slot="head-first">
+    <!-- Only files from this site can load, and the page can't make network requests of its own. The site-wide
+         policy in public/_headers applies too; this one adds connect-src 'none'. Keep it: it also protects the page
+         when it's served without those headers, as in local development. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+  </Fragment>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/fair-roll/fair-roll.css">
+    <script is:inline src="/fair-roll/eff-large.js" defer></script>
+    <script is:inline src="/fair-roll/generator.js" defer></script>
+    <script is:inline src="/fair-roll/app.js" defer></script>
+  </Fragment>
   <main class="wrap page tool">
 
     <h1>Fair Roll</h1>
@@ -189,10 +169,4 @@
       <p>Wordlist by the <a href="https://www.eff.org/dice">Electronic Frontier Foundation</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The Diceware method is by <a href="https://theworld.com/~reinhold/diceware.html">Arnold Reinhold</a>, and Diceware is his trademark. Fair Roll isn’t affiliated with either.</p>
     </section>
   </main>
-
-  <footer class="wrap">
-    <span>© Parallel Leaf LLC</span>
-    <a href="../privacy.html">Privacy policy</a>
-  </footer>
-</body>
-</html>
+</Base>
