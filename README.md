@@ -9,6 +9,7 @@ It moved from GitHub Pages on November 29, 2026 ([DEPLOYMENT.md](DEPLOYMENT.md))
 - `site/`: the Astro site
   - `src/pages/`: one file per page: `index.astro`, `web-design/`, `apps/`, `fair-roll/`, `privacy.astro` (served at `/privacy/`), and `404.astro`
   - `src/layouts/Base.astro`: the head, header, and footer that every page shares
+  - `src/data/schemes.json`: the schemes of an open palette round, for the preview-only color switch. Empty between rounds.
   - `src/components/`:
     - `Header.astro`: the small mark and the Web design and Apps links, with the current page marked. Every page except home and 404 has it.
     - `Footer.astro`
@@ -18,6 +19,7 @@ It moved from GitHub Pages on November 29, 2026 ([DEPLOYMENT.md](DEPLOYMENT.md))
     - `fonts/`: Urbanist (SIL Open Font License, see `fonts/OFL.txt`), self-hosted so no third party sees visitors' IP addresses
     - the mark, favicon, and touch icon, and in `assets/` the site's social card: the 1200×630 image shown when someone shares a link to any page but Fair Roll. Its source is `_tools/site-card.html`, made the same way as Fair Roll's (see below).
     - `fair-roll/`: Fair Roll's scripts, stylesheet, and social card (see below)
+    - `schemes/`: the color switch for development and preview links (see Colors). Production builds leave it out.
     - `_headers`: security headers for every response
     - `_redirects`: old addresses that changed in the move (`/privacy.html` to `/privacy/`)
   - `scripts/`: the Cloudflare build (`ci-build.mjs`) and the checks
@@ -44,7 +46,9 @@ That serves the site at http://localhost:4321, with the "Needs Parallel Leaf" no
 npm run check:all
 ```
 
-That runs everything GitHub checks on each pull request: Astro's type checks, Fair Roll's tests, the production build, no dev notes in the build, every internal link, no inline code, and an accessibility scan of every page.
+That runs everything GitHub checks on each pull request: Astro's type checks, Fair Roll's tests, the production build, no dev notes in the build, every internal link, no inline code, and an accessibility scan of every page in light and dark mode.
+
+During a palette round, `npm run check:schemes` scans every page in every scheme, in both modes, and `npm run shots:schemes` makes comparison sheets of every page at desktop and phone widths, in `palette-sheets/` (not committed).
 
 ```bash
 npm run preview
@@ -61,12 +65,16 @@ That builds the site and serves it under Cloudflare's local runtime, so `_header
 
 ## Colors
 
-The colors are **Mist Band**, chosen on November 29, 2026 from a round of schemes built from the leaf-mark icons. The choice is Parallel Leaf's: change it with a new round, not in passing.
+The colors are **Mist Band** in light mode and **Canopy** in dark mode, both chosen on November 29, 2026 from palette rounds. The site follows the visitor's system setting, with no switch of its own. The choice is Parallel Leaf's: change it with a new round, not in passing.
 
-- A near-white page (`#F8FAF8`) with mist cards (`#EDF2EE`), deep-green text (`#10261F`), and one green accent (`#106F47`). They're tokens at the top of `style.css`. Fair Roll's own (its result panel, control borders, symbols, and warnings) are at the top of `fair-roll.css`.
-- One deep-green band at the foot of every page. The contact section and the footer carry the `band` class, and the colors flip inside it.
-- The mark is the mist icon, with a 1px ring so its tile shows on the page. The favicon, touch icon, and both social cards match it.
-- The round's other schemes, and the original green, are in `_schemes/`.
+- **Light, Mist Band:** a near-white page (`#F8FAF8`) with mist cards (`#EDF2EE`), deep-green text (`#10261F`), and one green accent (`#106F47`).
+- **Dark, Canopy:** the band's deep green (`#10261F`) as the page, lighter green cards (`#1B3229`), mist text (`#EDF2EE`), and the band's mint (`#92DFA7`) as the accent. Fair Roll's warnings turn from orange to rose, because a light orange beside the mint reads as one color for red-green color-blind visitors.
+- The colors are tokens at the top of `style.css`, and Fair Roll's own (its result panel, control borders, symbols, and warnings) are at the top of `fair-roll.css`. Each one that changes between modes is `light-dark(<light>, <dark>)`. Browsers without `light-dark()` (Safari before 17.5, Chrome before 123, and Firefox before 120) get the light values only.
+- One deep-green band at the foot of every page. The contact section and the footer carry the `band` class, and the colors flip inside it. In dark mode the band is a step darker than the page (`#05110D`).
+- The browser's toolbar follows the page: `theme-color` is `#F8FAF8` in light mode and `#10261F` in dark. Printing is always black on white.
+- The mark is the mist icon in both modes, with a 1px ring so its tile shows on the page. The favicon, touch icon, and both social cards match it.
+- **Checking dark mode:** development and preview links have a dashed color switch in the corner with Light, Dark, and Auto buttons, so any page can be checked in either mode without changing the system setting. Auto, the default, follows the system again, and `?theme=light`, `?theme=dark`, or `?theme=auto` in any address picks one. Its label collapses it. During a palette round it also lists the round's schemes. Its files are `public/schemes/` and `src/data/schemes.json`, and production builds leave it out.
+- Every past round's schemes, and the original green, are in `_schemes/`.
 
 ## Fair Roll
 

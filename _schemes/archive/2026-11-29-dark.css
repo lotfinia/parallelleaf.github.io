@@ -1,0 +1,36 @@
+/* Dark mode round of November 29, 2026: the three dark-mode schemes for Mist Band, rewritten against the site as built
+   (site/public/style.css and fair-roll/fair-roll.css, where Canopy is the dark half of each light-dark() token), so
+   either runner-up can come back.
+
+   Each block sets every color token that differs from light mode, in both files, for dark mode only. To try one
+   again, copy its block into site/public/schemes/schemes.css (inside its @media screen block) and list the scheme in
+   site/src/data/schemes.json with "mode": "dark". The switch's Dark button then shows it. To build one in, move its
+   values into the dark half of the site's tokens. Every scheme keeps the mist mark (assets/icon.png) and the band's
+   own text colors (--band-fg #F8FAF8, --band-muted #A5BFB0, --band-accent #92DFA7), except where a block says
+   otherwise. Contrast notes are in the tagged round's site/public/schemes/schemes.css. */
+
+/* Canopy: chosen, and built in. The band's deep green becomes the page, the band sinks a step darker. For reference. */
+html[data-theme='dark'][data-scheme='canopy'] {
+  --bg: #10261F; --fg: #EDF2EE; --muted: #A5BFB0; --accent: #92DFA7;
+  --rule: rgba(237, 242, 238, 0.22); --surface: #1B3229; --band: #05110D;
+  --well: #091B15; --line: #6F8178; --symbol: #BFB2F9; --warn: #EEA3C9;
+  color-scheme: dark; /* theme-color #10261F */
+}
+
+/* Charcoal: Mist Band's layout at night. A near-black page with the band kept as the one green field. The runner-up
+   by contrast: text 16.5:1, and the band's muted text, its lowest, 7.3:1. */
+html[data-theme='dark'][data-scheme='charcoal'] {
+  --bg: #111312; --fg: #EDF2EE; --muted: #AAB6B0; --accent: #92DFA7;
+  --rule: rgba(237, 242, 238, 0.22); --surface: #1B1F1D; --band: #0E3B29; --band-muted: #B2CCBC;
+  --well: #0A0C0B; --line: #666E6A; --symbol: #BFB2F9; --warn: #EEA3C9;
+  color-scheme: dark; /* theme-color #111312 */
+}
+
+/* Dusk: a dim mode. A gray-green page with the cards set into it, and the band exactly as in light mode. White text is
+   11.9:1, the cost of a dim page. */
+html[data-theme='dark'][data-scheme='dusk'] {
+  --bg: #283730; --fg: #F8FAF8; --muted: #BECDC6; --accent: #99E6AD;
+  --rule: rgba(248, 250, 248, 0.25); --surface: #212F29; --band: #10261F;
+  --well: #1C2823; --line: #87968F; --symbol: #CEC5FE; --warn: #EEA3C9;
+  color-scheme: dark; /* theme-color #283730 */
+}

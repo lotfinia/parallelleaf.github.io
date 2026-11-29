@@ -1,12 +1,23 @@
 /* Fair Roll. Loaded after ../style.css and built on its tokens. */
 
+/* Light and dark values, as in style.css: light-dark() where the browser has it, the light values otherwise. */
 :root {
-  --well: #E1EAE5;     /* recessed ground for the result and inputs */
-  --line: #707E77;     /* control borders: 4.1:1 on --bg, 3.5:1 on --well */
-  --digit: var(--accent);            /* 5.0:1 on --well */
-  --symbol: #5C46A7;   /* 5.9:1 on --well. A violet: blue would merge with the green digits for tritanopes */
-  --warn: #A14206;     /* 6.1:1 on --bg, 5.2:1 on --well */
+  --well: #E1EAE5; --line: #707E77; --symbol: #5C46A7; --warn: #A14206;
+  --digit: var(--accent); /* 5.0:1 on --well in light, 11.3:1 in dark */
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+@supports (color: light-dark(#000, #FFF)) {
+  :root {
+    /* Recessed ground for the result and inputs */
+    --well: light-dark(#E1EAE5, #091B15);
+    /* Control borders: 4.1:1 on --bg, 3.5:1 on --well. Dark: 3.9:1, 4.3:1 */
+    --line: light-dark(#707E77, #6F8178);
+    /* A violet: blue would merge with the green digits for tritanopes. 5.9:1 on --well; dark 9.3:1 */
+    --symbol: light-dark(#5C46A7, #BFB2F9);
+    /* Light: an orange, 6.1:1 on --bg, 5.2:1 on --well. Dark: a rose, 8.1:1, 9.1:1, because a light orange beside
+       the mint accent reads as one color for red-green color-blind visitors */
+    --warn: light-dark(#A14206, #EEA3C9);
+  }
 }
 
 .visually-hidden {

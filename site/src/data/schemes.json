@@ -1,0 +1,7 @@
+{
+  "_about": "The schemes of an open palette round, for the preview-only color switch (public/schemes/). Empty between rounds, so previews show only its Light, Dark, and Auto buttons. A round lists its schemes here and puts their colors in public/schemes/schemes.css, and mode says which mode they're for. Past rounds are archived in _schemes/.",
+  "title": "Palette round",
+  "mode": "light",
+  "built": { "name": "As built", "chip": ["#F8FAF8", "#10261F"], "source": "The site as it ships" },
+  "schemes": []
+}
