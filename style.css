@@ -9,7 +9,7 @@
 :root {
   --bg: #0F4A32;
   --fg: #FFFFFF;
-  --muted: #E3F1E8;
+  --muted: #B0D0BD; /* 6.2:1 on --bg, clearly a step below white */
   --accent: #B8E86B;
   --rule: rgba(255, 255, 255, 0.3);
   color-scheme: dark;
@@ -19,6 +19,10 @@
 
 html { background: var(--bg); }
 
+::selection { background: var(--accent); color: var(--bg); }
+
+/* Type sizes are in rem so they follow the reader's default font size.
+   Comments give the value at the 16px default. */
 body {
   margin: 0;
   min-height: 100vh;
@@ -27,10 +31,14 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: "Urbanist", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  font-size: 19px;
+  font-size: 1.1875rem; /* 19px */
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+
+p { text-wrap: pretty; }
+
+.nowrap { white-space: nowrap; }
 
 a { color: var(--fg); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 a:hover { color: var(--accent); }
@@ -54,33 +62,61 @@ main.wrap {
 }
 
 .brand { display: flex; align-items: center; gap: 16px; text-decoration: none; }
-.brand img { width: 64px; height: 64px; display: block; }
-.brand span, h1.brand-name { margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
+.brand img, .brand-mark { width: 64px; height: 64px; display: block; flex: none; }
+/* The 404 page draws the mark from CSS so its URL resolves relative to this file at any path depth. */
+.brand-mark { background: url("assets/icon.png") center / contain no-repeat; }
+/* 44px from about 400px wide; scales down so the wordmark stays on one line at 320px. */
+.brand span, h1.brand-name { margin: 0; font-size: clamp(2.125rem, 11vw, 2.75rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
 
-.lead { margin: 0; font-size: 28px; line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
+.lead { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.5vw, 1.75rem); line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
 
 .rows { display: flex; flex-direction: column; border-top: 1.5px solid var(--fg); }
 .row {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px;
   padding: 20px 0; border-bottom: 1px solid var(--rule);
 }
-.row .label { font-size: 15px; font-weight: 600; color: var(--muted); min-width: 96px; }
+.row .label { font-size: 0.9375rem; font-weight: 600; color: var(--muted); min-width: 96px; }
 .row .value { flex: 1 1 260px; }
 .row a { font-weight: 700; }
+
+/* Standalone links get a hit area at least 44px tall without moving anything. */
+.row a, footer a { position: relative; }
+.row a::after, footer a::after { content: ""; position: absolute; inset: -12px -6px; }
 
 footer.wrap {
   padding-top: 24px;
   padding-bottom: max(40px, env(safe-area-inset-bottom));
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
-  font-size: 14px; color: var(--muted);
+  font-size: 0.875rem; color: var(--muted);
 }
 footer a { color: var(--muted); }
 
-/* Privacy page */
-main.policy { gap: 0; }
-.policy .brand img { width: 40px; height: 40px; }
-.policy .brand span { font-size: 26px; }
-.policy h1 { margin: 48px 0 8px; font-size: 40px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }
-.policy h2 { margin: 40px 0 8px; font-size: 22px; font-weight: 700; }
-.policy p { margin: 0 0 12px; max-width: 62ch; }
-.policy .effective { color: var(--muted); font-size: 16px; }
+/* Secondary pages: privacy policy, 404 */
+main.page { gap: 0; }
+.page .brand img, .page .brand-mark { width: 40px; height: 40px; }
+.page .brand span { font-size: 1.625rem; }
+.page h1 { margin: 48px 0 8px; font-size: 2.5rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; text-wrap: balance; }
+.page h2 { margin: 40px 0 8px; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+.page p { margin: 0 0 12px; max-width: 62ch; }
+.page .rows { margin-top: 32px; }
+.policy .effective { color: var(--muted); font-size: 1rem; }
+
+@media print {
+  :root {
+    --bg: #FFFFFF;
+    --fg: #000000;
+    --muted: #4D4D4D;
+    --accent: #000000;
+    --rule: #BBBBBB;
+    color-scheme: light;
+    font-size: 9.5pt; /* body prints at about 11pt */
+  }
+  @page { margin: 18mm 20mm; }
+  body { min-height: 0; }
+  .wrap { max-width: none; padding-left: 0; padding-right: 0; }
+  main.wrap { padding-top: 0; padding-bottom: 12pt; }
+  .page h2 { break-after: avoid; }
+  .page p { orphans: 3; widows: 3; }
+  .page p a[href^="http"]::after { content: " (" attr(href) ")"; color: var(--muted); overflow-wrap: anywhere; }
+  footer.wrap { padding-top: 12pt; padding-bottom: 0; }
+}
