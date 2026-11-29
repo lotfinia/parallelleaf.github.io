@@ -2,7 +2,7 @@
 
 The website of Parallel Leaf LLC: an Astro site, served as static files by Cloudflare.
 
-Until the switch in [DEPLOYMENT.md](DEPLOYMENT.md) (Phase 5), the live site is still the plain-HTML version on GitHub Pages, served from the frozen `github-pages` branch. Don't change content until then, or make the change in both places.
+It moved from GitHub Pages on November 29, 2026 ([DEPLOYMENT.md](DEPLOYMENT.md)). A merge to `main` that touches `site/` or `wrangler.jsonc` deploys production; every other branch gets a preview link at `<branch>-parallelleaf-site.bob-74c.workers.dev`. GitHub Pages still serves the old copy from the frozen `github-pages` branch, as a fallback for anyone with stale DNS, until it's turned off (DEPLOYMENT.md, Phase 5, step 6).
 
 ## Layout
 
