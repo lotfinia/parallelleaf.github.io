@@ -3,12 +3,12 @@
   "built": { "chip": ["#0F4A32", "#B8E86B"], "theme": "#0F4A32" },
   "schemes": [
     {
-      "id": "navy",
-      "name": "Navy",
-      "chip": ["#1b355b", "#fc9b49"],
-      "theme": "#1b355b",
-      "mark": "/schemes/navy-mark.png",
-      "source": "From the navy icon: ground #0f1f3c, sky #4ca2e1, orange #f08c39"
+      "id": "sky",
+      "name": "Sky",
+      "chip": ["#72bcf5", "#0f1f3c"],
+      "theme": "#72bcf5",
+      "mark": "/schemes/sky-mark.png",
+      "source": "From the navy icon, turned inside out: sky #4ca2e1 as the ground, navy #0f1f3c as the text"
     },
     {
       "id": "sunset",
