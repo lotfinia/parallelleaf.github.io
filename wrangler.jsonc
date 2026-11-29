@@ -14,5 +14,9 @@
   "assets": {
     "directory": "./site/dist",
     "not_found_handling": "404-page"
-  }
+  },
+  // Branch builds deploy with `wrangler preview`, which refuses to run without a previews block. The site has no
+  // variables or bindings for previews to repeat, so it's empty. If production ever gains a binding, repeat it here,
+  // because previews inherit nothing from the top level.
+  "previews": {}
 }
