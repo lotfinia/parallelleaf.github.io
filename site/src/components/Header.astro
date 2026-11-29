@@ -1,0 +1,18 @@
+---
+// The small header on every page except home and 404: the mark, and links to the site's two sections.
+// The current section's link is marked with aria-current, which style.css underlines.
+const links = [
+  { href: '/web-design/', label: 'Web design' },
+  { href: '/apps/', label: 'Apps' },
+];
+const here = Astro.url.pathname;
+---
+<header class="wrap site-head">
+  <a class="brand" href="/">
+    <img src="/assets/icon.png" alt="">
+    <span>Parallel Leaf</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    {links.map((l) => <a href={l.href} aria-current={here === l.href ? 'page' : undefined}>{l.label}</a>)}
+  </nav>
+</header>

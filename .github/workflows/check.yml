@@ -1,0 +1,55 @@
+# Quality checks on every pull request and every push to main (DEPLOYMENT.md, Phase 3).
+# Cloudflare Workers Builds still does the building and deploying; this only checks.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: site/.node-version
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Astro and TypeScript checks
+        run: npm run check
+
+      - name: Fair Roll's generator tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: No "Needs Parallel Leaf" notes in the build
+        run: npm run check:notes
+
+      - name: Internal links
+        run: npm run check:links
+
+      - name: No inline scripts, styles, or event handlers
+        run: npm run check:inline
+
+      - name: Accessibility (axe)
+        run: npm run check:a11y

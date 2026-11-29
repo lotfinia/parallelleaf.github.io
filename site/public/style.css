@@ -63,9 +63,7 @@ main.wrap {
 }
 
 .brand { display: flex; align-items: center; gap: 16px; text-decoration: none; }
-.brand img, .brand-mark { width: 64px; height: 64px; display: block; flex: none; }
-/* The 404 page draws the mark from CSS so its URL resolves relative to this file at any path depth. */
-.brand-mark { background: url("assets/icon.png") center / contain no-repeat; }
+.brand img { width: 64px; height: 64px; display: block; flex: none; }
 /* 44px from about 400px wide; scales down so the wordmark stays on one line at 320px. */
 .brand span, h1.brand-name { margin: 0; font-size: clamp(2.125rem, 11vw, 2.75rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
 
@@ -103,7 +101,7 @@ main.home { gap: 80px; }
 .door .more { margin-top: auto; padding-top: 8px; font-weight: 700; color: var(--accent); }
 
 /* Header on every page except home and 404: the small mark and two links.
-   There's no build step, so it's copied by hand into each page. On phones the links wrap under the mark. */
+   It's the Header component (src/components/Header.astro). On phones the links wrap under the mark. */
 .site-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px;
   padding-top: clamp(64px, 14vh, 120px);
@@ -189,7 +187,7 @@ footer a { color: var(--muted); }
 
 /* Secondary pages: privacy policy, 404 */
 main.page { gap: 0; }
-.page .brand img, .page .brand-mark { width: 40px; height: 40px; }
+.page .brand img { width: 40px; height: 40px; }
 .page .brand span { font-size: 1.625rem; }
 .page h1 { margin: 48px 0 8px; font-size: 2.5rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; text-wrap: balance; }
 .page h2 { margin: 40px 0 8px; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }

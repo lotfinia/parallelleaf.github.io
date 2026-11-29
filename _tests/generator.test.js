@@ -5,8 +5,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-require("../fair-roll/eff-large.js");
-require("../fair-roll/generator.js");
+require("../site/public/fair-roll/eff-large.js");
+require("../site/public/fair-roll/generator.js");
 
 const G = globalThis.PLGenerator;
 const WORDS = globalThis.PLWords;

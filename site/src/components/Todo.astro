@@ -1,0 +1,40 @@
+---
+// A note for the client or the team about content that doesn't exist yet. It renders in development and
+// on preview builds (PUBLIC_SHOW_TODOS=true), so a production build never shows a gap or an invented stand-in.
+// It carries data-todo, so `npm run check:notes` fails if one ever reaches a production build.
+const show = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_TODOS === 'true';
+interface Props { label?: string }
+const { label = 'Needs Parallel Leaf' } = Astro.props;
+---
+{show && (
+  <aside class="todo" data-todo>
+    <b>{label}</b>
+    <div><slot /></div>
+  </aside>
+)}
+
+<style>
+  .todo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.4rem 0.9rem;
+    align-items: baseline;
+    margin-block: 1rem;
+    padding: 0.9rem 1.1rem;
+    border: 2px dashed #b9802c;
+    border-radius: 12px;
+    background: repeating-linear-gradient(135deg, #fbf0d9 0 12px, #fdf6e6 12px 24px);
+    color: #1b2420;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    text-align: start;
+  }
+  .todo b {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8a3b12;
+    white-space: nowrap;
+  }
+</style>

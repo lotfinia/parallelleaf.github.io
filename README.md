@@ -1,46 +1,89 @@
 # parallelleaf.com
 
-Static site for Parallel Leaf LLC, served by GitHub Pages at https://parallelleaf.com.
+The website of Parallel Leaf LLC: an Astro site, served as static files by Cloudflare.
 
-- `index.html`: landing page, linking to the two pages below
-- `web-design/`: the web design service, how a project runs and what every site includes
-- `apps/`: the studio's own apps and tools (Maskwell, Fair Roll)
-- `privacy.html`: website privacy policy
-- Header: the Web design, Apps, Fair Roll, and privacy pages share a header with the small mark and two links (Web design, Apps). There's no build step, so it's copied into each of those four pages: change them together, and mark the current page's link with `aria-current="page"`. The home page and the 404 page don't have it, since their cards and link list already do that job.
-- `style.css`: shared styles
-- `fonts/`: Urbanist (SIL Open Font License, see `fonts/OFL.txt`), self-hosted so no third party sees visitors' IP addresses
-- `CNAME`: custom domain for GitHub Pages
-- `fair-roll/`: Fair Roll, the passphrase and password generator (see below)
-- `_tools/`, `_tests/`: build and test scripts for the generator. GitHub Pages doesn't publish folders whose names start with an underscore.
+Until the switch in [DEPLOYMENT.md](DEPLOYMENT.md) (Phase 5), the live site is still the plain-HTML version on GitHub Pages, served from the frozen `github-pages` branch. Don't change content until then, or make the change in both places.
+
+## Layout
+
+- `site/`: the Astro site
+  - `src/pages/`: one file per page: `index.astro`, `web-design/`, `apps/`, `fair-roll/`, `privacy.astro` (served at `/privacy/`), and `404.astro`
+  - `src/layouts/Base.astro`: the head, header, and footer that every page shares
+  - `src/components/`:
+    - `Header.astro`: the small mark and the Web design and Apps links, with the current page marked. Every page except home and 404 has it.
+    - `Footer.astro`
+    - `Todo.astro`: a dashed "Needs Parallel Leaf" note, shown only in development and on preview links, never in production
+  - `public/`: files served exactly as they are:
+    - `style.css`: the stylesheet every page links
+    - `fonts/`: Urbanist (SIL Open Font License, see `fonts/OFL.txt`), self-hosted so no third party sees visitors' IP addresses
+    - the mark, favicon, and touch icon
+    - `fair-roll/`: Fair Roll's scripts, stylesheet, and social card (see below)
+    - `_headers`: security headers for every response
+    - `_redirects`: old addresses that changed in the move (`/privacy.html` to `/privacy/`)
+  - `scripts/`: the Cloudflare build (`ci-build.mjs`) and the checks
+- `wrangler.jsonc`: Cloudflare's config. The site is static files only, with no Worker code.
+- `_tests/`, `_tools/`: Fair Roll's tests and its wordlist and social-card tools. They aren't published.
+- `DEPLOYMENT.md`: the move from GitHub Pages to Cloudflare, phase by phase.
+
+## Working on it
+
+Needs Node 26 (`site/.node-version`). The accessibility check also needs Google Chrome or Chromium.
+
+```bash
+cd site && npm install
+```
+
+```bash
+npm run dev
+```
+
+That serves the site at http://localhost:4321, with the "Needs Parallel Leaf" notes showing.
+
+```bash
+npm run check:all
+```
+
+That runs everything GitHub checks on each pull request: Astro's type checks, Fair Roll's tests, the production build, no dev notes in the build, every internal link, no inline code, and an accessibility scan of every page.
+
+```bash
+npm run preview
+```
+
+That builds the site and serves it under Cloudflare's local runtime, so `_headers`, `_redirects`, and the 404 page behave as they will in production.
+
+## Conventions
+
+- American English, with the Oxford comma.
+- **No inline scripts, styles, or event handlers.** The security policy in `_headers` allows files from this site only, so anything inline would be blocked. `npm run check:inline` fails the build if any appears. `astro.config.mjs` stops Astro from inlining stylesheets.
+- **Page links end in a slash** (`/apps/`, not `/apps`). `npm run check:links` enforces it.
+- **Search engines:** every build says `noindex` unless the build variable `PUBLIC_INDEXABLE=true` is set. Only Cloudflare's production build sets it (DEPLOYMENT.md, Phase 5), so preview links never get indexed.
 
 ## Fair Roll
 
-Fair Roll is the passphrase and password generator at https://parallelleaf.com/fair-roll/. It's the only part of the site with JavaScript, and it has no dependencies and no build step.
+Fair Roll is the passphrase and password generator at https://parallelleaf.com/fair-roll/. It's the only part of the site with JavaScript, and its scripts are plain files in `site/public/fair-roll/` with no dependencies and no build step. The page itself is `site/src/pages/fair-roll/index.astro`.
 
-- `index.html`: the page. Its content security policy allows files from this site only and forbids network requests (`connect-src 'none'`).
-- `fair-roll.css`: styles on top of `style.css`
-- `generator.js`: the logic, with no page code: unbiased random numbers from `crypto.getRandomValues`, passphrases, passwords, exact bit counts, time-to-guess estimates
+- The page keeps its own content security policy in a meta tag, which is stricter than the site's: it forbids network requests (`connect-src 'none'`). `npm run check:inline` fails if that tag goes missing.
+- `generator.js`: the logic, with no page code: unbiased random numbers from `crypto.getRandomValues`, passphrases, passwords, exact bit counts, and time-to-guess estimates
 - `app.js`: page code. Settings live in the URL fragment (after `#`), which browsers never send to the server. Generated values are never stored or put in the URL.
+- `fair-roll.css`: styles on top of `style.css`
 - `eff-large.js`: EFF's large wordlist (7,776 words, CC BY 4.0), generated from the source file. Don't edit it by hand.
-- `social-card.png`: the 1200×630 image shown when someone shares a link. Its source is `_tools/social-card.html`: serve the site locally, open that page at exactly 1200×630, and save a screenshot over the PNG.
+- `social-card.png`: the 1200×630 image shown when someone shares a link. Its source is `_tools/social-card.html`. To regenerate it, serve the repository root (for example `python3 -m http.server` from the root), open `/_tools/social-card.html` at exactly 1200×630, and save a screenshot over the PNG.
 
 ### Wordlist
 
 Source: https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt
 SHA-256: `addd35536511597a02fa0a9ff1e5284677b8883b83e986e43f15a3db996b903e`
 
-To regenerate it, download the file and run:
+To regenerate it, download the file and run this from the repository root:
 
 ```bash
-python3 -I _tools/wordlist-to-js.py eff_large_wordlist.txt fair-roll/eff-large.js
+python3 -I _tools/wordlist-to-js.py eff_large_wordlist.txt site/public/fair-roll/eff-large.js
 ```
 
 The script checks the list is complete, in dice order, and has no repeated words before writing anything. Four words contain a hyphen (drop-down, felt-tip, t-shirt, yo-yo). If hyphens aren't allowed, the generator rolls again for those, and the bit count uses the remaining 7,772 words.
 
 ### Tests
 
-Needs Node 20 or later.
-
 ```bash
-node --test _tests/
+cd site && npm test
 ```

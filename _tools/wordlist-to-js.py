@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Convert EFF's large wordlist into fair-roll/eff-large.js.
+"""Convert EFF's large wordlist into site/public/fair-roll/eff-large.js.
 
 Usage:
-    python3 -I _tools/wordlist-to-js.py eff_large_wordlist.txt fair-roll/eff-large.js
+    python3 -I _tools/wordlist-to-js.py eff_large_wordlist.txt site/public/fair-roll/eff-large.js
 
 Source: https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt
 

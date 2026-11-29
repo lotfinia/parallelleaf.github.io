@@ -1,0 +1,30 @@
+{
+  "name": "parallelleaf-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:preview": "PUBLIC_SHOW_TODOS=true astro build",
+    "build:ci": "node scripts/ci-build.mjs",
+    "check": "astro check",
+    "check:notes": "node scripts/check-dev-notes.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:inline": "node scripts/check-inline.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "test": "node --test ../_tests/",
+    "check:all": "npm run check && npm test && npm run build && npm run check:notes && npm run check:links && npm run check:inline && npm run check:a11y",
+    "preview": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "axe-core": "4.14.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.166.0"
+  }
+}
