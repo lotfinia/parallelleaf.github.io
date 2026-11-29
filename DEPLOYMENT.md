@@ -11,7 +11,7 @@ The site moves to Cloudflare Workers as static files, built from GitHub. Every b
 - [ ] Leave every record at Hover untouched until at least December 6, 2026.
 - [x] In Cloudflare, keep these off so the pages stay as built and the privacy policy stays true. All three were checked off on November 29; email address obfuscation was on by default and was turned off that day.
   - email address obfuscation (Scrape Shield), which adds a script to pages with email addresses
-  - Web Analytics, Cloudflare's script-based analytics. It isn't set up, as of November 29.
+  - Web Analytics, Cloudflare's script-based analytics. Cloudflare turns it on by default for free-plan domains (since October 15, 2025), so it can be on without ever being set up. It was found on after the switch, adding a script from `static.cloudflareinsights.com` to every page (the site's security policy blocked it), and was turned off on November 29 in the domain's own Web Analytics settings. The account-level Web Analytics page doesn't show it. To check, load a page in a browser and look for that script: plain `curl` doesn't trigger it, and neither do preview links.
   - Bot Fight Mode and other bot-blocking features, which can set a cookie
 
   Cloudflare's built-in request statistics (visits by country, browser, operating system, device type, user agent, and data center) can't be turned off. The privacy policy's Hosting section describes them.
