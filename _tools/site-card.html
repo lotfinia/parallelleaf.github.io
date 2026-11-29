@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Source for site/public/assets/social-card.png, the 1200x630 image shown when someone shares a link to any page but
+     Fair Roll (which has its own, from social-card.html) and the 404 page (which has none). To regenerate: serve the
+     repository root, open this page at exactly 1200x630, screenshot it, and save the PNG over
+     site/public/assets/social-card.png. The words are the home page's own. -->
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <title>Parallel Leaf social card</title>
+  <style>
+    @font-face {
+      font-family: "Urbanist";
+      font-weight: 400 800;
+      src: url("../site/public/fonts/urbanist-latin.woff2") format("woff2");
+    }
+    /* Mist Band (README, Colors): the home page in miniature, in the site's own tokens. */
+    :root {
+      --bg: #F8FAF8;         /* --bg */
+      --fg: #10261F;         /* --fg */
+      --muted: #4B6057;      /* --muted */
+      --rule: rgba(16, 38, 31, 0.35); /* --rule, for the ring around the mark */
+      --band: #10261F;       /* --band */
+      --band-fg: #F8FAF8;    /* --band-fg */
+      --band-muted: #A5BFB0; /* --band-muted */
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      width: 1200px; height: 630px; overflow: hidden;
+      display: flex; flex-direction: column;
+      background: var(--bg); color: var(--fg);
+      font-family: "Urbanist", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card { flex: 1; padding: 0 80px; display: flex; flex-direction: column; justify-content: center; gap: 36px; }
+    .brand { display: flex; align-items: center; gap: 32px; }
+    .brand img { width: 120px; height: 120px; display: block; border-radius: 22.5%; box-shadow: 0 0 0 1.5px var(--rule); }
+    .brand span { font-size: 120px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
+    .lead { margin: 0; max-width: 940px; font-size: 40px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; color: var(--muted); }
+    .band {
+      height: 128px; padding: 0 80px; flex: none;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--band); color: var(--band-fg);
+    }
+    .band .sections { display: flex; gap: 44px; font-size: 36px; font-weight: 700; letter-spacing: -0.01em; }
+    .band .address { font-size: 32px; font-weight: 500; color: var(--band-muted); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand"><img src="../site/public/assets/icon.png" alt=""><span>Parallel Leaf</span></div>
+    <p class="lead">An independent digital studio dedicated to building focused products for our clients and ourselves.</p>
+  </div>
+  <div class="band">
+    <div class="sections"><span>Web design</span><span>Apps</span></div>
+    <div class="address">parallelleaf.com</div>
+  </div>
+</body>
+</html>

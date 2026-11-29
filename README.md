@@ -16,13 +16,13 @@ It moved from GitHub Pages on November 29, 2026 ([DEPLOYMENT.md](DEPLOYMENT.md))
   - `public/`: files served exactly as they are:
     - `style.css`: the stylesheet every page links
     - `fonts/`: Urbanist (SIL Open Font License, see `fonts/OFL.txt`), self-hosted so no third party sees visitors' IP addresses
-    - the mark, favicon, and touch icon
+    - the mark, favicon, and touch icon, and in `assets/` the site's social card: the 1200×630 image shown when someone shares a link to any page but Fair Roll. Its source is `_tools/site-card.html`, made the same way as Fair Roll's (see below).
     - `fair-roll/`: Fair Roll's scripts, stylesheet, and social card (see below)
     - `_headers`: security headers for every response
     - `_redirects`: old addresses that changed in the move (`/privacy.html` to `/privacy/`)
   - `scripts/`: the Cloudflare build (`ci-build.mjs`) and the checks
 - `wrangler.jsonc`: Cloudflare's config. The site is static files only, with no Worker code.
-- `_tests/`, `_tools/`: Fair Roll's tests and its wordlist and social-card tools. They aren't published.
+- `_tests/`, `_tools/`: Fair Roll's tests, its wordlist tool, and the sources of the two social cards. They aren't published.
 - `_schemes/`: the archive of color schemes from palette rounds, including the site's original green. It isn't published.
 - `DEPLOYMENT.md`: the move from GitHub Pages to Cloudflare, phase by phase.
 
@@ -65,7 +65,7 @@ The colors are **Mist Band**, chosen on November 29, 2026 from a round of scheme
 
 - A near-white page (`#F8FAF8`) with mist cards (`#EDF2EE`), deep-green text (`#10261F`), and one green accent (`#106F47`). They're tokens at the top of `style.css`. Fair Roll's own (its result panel, control borders, symbols, and warnings) are at the top of `fair-roll.css`.
 - One deep-green band at the foot of every page. The contact section and the footer carry the `band` class, and the colors flip inside it.
-- The mark is the mist icon, with a 1px ring so its tile shows on the page. The favicon, touch icon, and Fair Roll's social card match it.
+- The mark is the mist icon, with a 1px ring so its tile shows on the page. The favicon, touch icon, and both social cards match it.
 - The round's other schemes, and the original green, are in `_schemes/`.
 
 ## Fair Roll
