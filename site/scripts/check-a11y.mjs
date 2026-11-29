@@ -32,6 +32,14 @@ function* walk(dir) {
 }
 const pages = [...walk(dist)].map((p) => (p.endsWith('/index.html') ? p.slice(0, -'index.html'.length) : p)).sort();
 
+// SCHEMES scans every page once per scheme of a palette round (?scheme=<id>, read by public/schemes/scheme-switch.js).
+// SCHEMES=all means as built plus every scheme in src/data/schemes.json; SCHEMES=,navy names them (empty is as built).
+// It needs a preview build, which has the switch: `npm run check:schemes` does both.
+const roundFile = join(root, 'src', 'data', 'schemes.json');
+const schemes = process.env.SCHEMES === undefined ? [null]
+  : process.env.SCHEMES === 'all' ? ['', ...JSON.parse(readFileSync(roundFile, 'utf8')).schemes.map((s) => s.id)]
+  : process.env.SCHEMES.split(',').map((s) => s.trim());
+
 // A small static server that behaves like the Cloudflare assets setup: /x/ serves x/index.html,
 // /x redirects to /x/, unknown paths get 404.html with a 404 status.
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.woff': 'font/woff', '.xml': 'application/xml', '.txt': 'text/plain', '.ico': 'image/x-icon', '.json': 'application/json' };
@@ -144,27 +152,36 @@ try {
     { name: 'prefers-color-scheme', value: 'light' },
     { name: 'prefers-reduced-motion', value: 'reduce' },
   ] });
-  for (const page of pages) {
-    const loaded = once('Page.loadEventFired', 20000);
-    await send('Page.navigate', { url: base + page });
-    await loaded;
-    await evaluate('document.fonts.ready.then(() => new Promise(r => setTimeout(r, 250)))');
-    if (!(await evaluate('typeof axe !== "undefined"'))) await evaluate(axeSource);
-    const violations = await evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(TAGS)} } }).then(r => r.violations.map(v => ({
-      id: v.id, impact: v.impact, help: v.help,
-      nodes: v.nodes.slice(0, 3).map(n => n.target.join(' ') + (n.any[0] && n.any[0].data && n.any[0].data.contrastRatio ? ' (' + n.any[0].data.fgColor + ' on ' + n.any[0].data.bgColor + ', ' + n.any[0].data.contrastRatio + ':1)' : '')),
-      count: v.nodes.length,
-    })))`);
-    console.log(`${violations.length ? 'FAIL' : 'ok  '} ${page}`);
-    for (const v of violations) {
-      failures.push(`${page}: ${v.id} (${v.impact}, ${v.count}): ${v.help}\n      ${v.nodes.join('\n      ')}`);
+  for (const scheme of schemes) {
+    if (scheme !== null) console.log(`\nScheme: ${scheme || 'as built'}`);
+    for (const page of pages) {
+      const loaded = once('Page.loadEventFired', 20000);
+      await send('Page.navigate', { url: base + page + (scheme === null ? '' : `?scheme=${scheme}`) });
+      await loaded;
+      await evaluate('document.fonts.ready.then(() => new Promise(r => setTimeout(r, 250)))');
+      const name = scheme === null ? page : `${scheme || 'as-built'} ${page}`;
+      if (scheme !== null && (await evaluate('document.documentElement.dataset.scheme || ""')) !== scheme) {
+        failures.push(`${name}: the scheme didn't apply. Is this a preview build (npm run build:preview)?`);
+        console.log(`FAIL ${name}`);
+        continue;
+      }
+      if (!(await evaluate('typeof axe !== "undefined"'))) await evaluate(axeSource);
+      const violations = await evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(TAGS)} } }).then(r => r.violations.map(v => ({
+        id: v.id, impact: v.impact, help: v.help,
+        nodes: v.nodes.slice(0, 3).map(n => n.target.join(' ') + (n.any[0] && n.any[0].data && n.any[0].data.contrastRatio ? ' (' + n.any[0].data.fgColor + ' on ' + n.any[0].data.bgColor + ', ' + n.any[0].data.contrastRatio + ':1)' : '')),
+        count: v.nodes.length,
+      })))`);
+      console.log(`${violations.length ? 'FAIL' : 'ok  '} ${page}`);
+      for (const v of violations) {
+        failures.push(`${name}: ${v.id} (${v.impact}, ${v.count}): ${v.help}\n      ${v.nodes.join('\n      ')}`);
+      }
     }
   }
   if (failures.length) {
     console.error(`\n${failures.length} accessibility violation${failures.length === 1 ? '' : 's'}:`);
     for (const f of failures) console.error(`  ${f}`);
   } else {
-    console.log(`\nNo accessibility violations on ${pages.length} pages (axe ${axeSource.match(/axe v([\d.]+)/)?.[1] ?? ''}).`);
+    console.log(`\nNo accessibility violations on ${pages.length} pages${schemes[0] === null ? '' : ` in ${schemes.length} schemes`} (axe ${axeSource.match(/axe v([\d.]+)/)?.[1] ?? ''}).`);
     exitCode = 0;
   }
 } catch (e) {

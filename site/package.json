@@ -12,6 +12,8 @@
     "check:links": "node scripts/check-links.mjs",
     "check:inline": "node scripts/check-inline.mjs",
     "check:a11y": "node scripts/check-a11y.mjs",
+    "check:schemes": "PUBLIC_SHOW_TODOS=true astro build && SCHEMES=all node scripts/check-a11y.mjs",
+    "shots:schemes": "PUBLIC_SHOW_TODOS=true astro build && node scripts/shots-schemes.mjs",
     "test": "node --test ../_tests/",
     "check:all": "npm run check && npm test && npm run build && npm run check:notes && npm run check:links && npm run check:inline && npm run check:a11y",
     "preview": "wrangler dev",

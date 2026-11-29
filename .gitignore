@@ -20,3 +20,6 @@ site/.wrangler/
 !.env.example
 .dev.vars
 .dev.vars.*
+
+# Palette-round comparison sheets (npm run shots:schemes)
+palette-sheets/

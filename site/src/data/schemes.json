@@ -1,0 +1,38 @@
+{
+  "_about": "The palette round on the schemes-review branch (November 29, 2026). Base.astro hands this to the preview-only switch. Each scheme's colors are in public/schemes/schemes.css.",
+  "built": { "chip": ["#0F4A32", "#B8E86B"], "theme": "#0F4A32" },
+  "schemes": [
+    {
+      "id": "navy",
+      "name": "Navy",
+      "chip": ["#1b355b", "#fc9b49"],
+      "theme": "#1b355b",
+      "mark": "/schemes/navy-mark.png",
+      "source": "From the navy icon: ground #0f1f3c, sky #4ca2e1, orange #f08c39"
+    },
+    {
+      "id": "sunset",
+      "name": "Sunset",
+      "chip": ["#3c2851", "#f4a424"],
+      "theme": "#3c2851",
+      "mark": "/schemes/sunset-mark.png",
+      "source": "From the sunset icon: ground #2a1a3c, amber #f4a424, orange #e8692b"
+    },
+    {
+      "id": "cream",
+      "name": "Cream",
+      "chip": ["#fef3e9", "#2b52ca"],
+      "theme": "#fef3e9",
+      "mark": "/schemes/cream-mark.png",
+      "source": "From the cream icon: ground #fef3e9, coral #fc795a, cobalt #2b52ca"
+    },
+    {
+      "id": "mist",
+      "name": "Mist",
+      "chip": ["#edf2ee", "#106f47"],
+      "theme": "#edf2ee",
+      "mark": "/schemes/mist-mark.png",
+      "source": "From the mist icon: ground #edf2ee, green #17794e, deep green #10261f"
+    }
+  ]
+}

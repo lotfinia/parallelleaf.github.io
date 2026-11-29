@@ -1,0 +1,87 @@
+/* Palette round, November 29, 2026: four schemes, one from each recolored leaf-mark icon.
+   Preview and development builds only (Base.astro links this file when the "Needs Parallel Leaf" notes show).
+   This branch, schemes-review, is for review and is never merged.
+
+   Each scheme overrides the tokens in style.css and fair-roll.css. Rules are screen-only, so the print
+   stylesheet keeps its black on white. OKLCH values are in the comments; the hex values are what ship.
+   The scheme's mark (public/schemes/<id>-mark.png) is the site's icon.png recolored, swapped in by
+   scheme-switch.js along with theme-color. */
+
+@media screen {
+  /* Navy: the as-built layout on a deep navy ground, with the icon's orange as the one accent.
+     The sky blue leaf carries Fair Roll's symbols, so digits and symbols are orange and blue. */
+  html[data-scheme='navy'] {
+    --bg: #1b355b;      /* oklch(0.33 0.075 258); white 12.3:1. Lighter than the icon's #0f1f3c, so the tile shows */
+    --fg: #FFFFFF;
+    --muted: #bacce5;   /* oklch(0.84 0.04 255); 7.5:1 on --bg */
+    --accent: #fc9b49;  /* oklch(0.775 0.15 58), the icon's orange a step lighter; 5.8:1 on --bg, 5.0:1 on cards */
+    --rule: rgba(255, 255, 255, 0.3);
+    --surface: rgba(255, 255, 255, 0.05);
+    --well: #0f1f3c;    /* the icon's ground */
+    --line: rgba(255, 255, 255, 0.55);
+    --symbol: #83c5f9;  /* oklch(0.80 0.10 243), the icon's sky blue; 8.8:1 on --well */
+    --warn: #f7a3a9;    /* oklch(0.80 0.10 15), a rose, so "weak" doesn't read as the orange accent */
+    color-scheme: dark;
+  }
+
+  /* Sunset: a deep plum ground with the amber leaf as the accent. The orange leaf is Fair Roll's warning color. */
+  html[data-scheme='sunset'] {
+    --bg: #3c2851;      /* oklch(0.32 0.075 305); white 13.0:1 */
+    --fg: #FFFFFF;
+    --muted: #d0c4e0;   /* oklch(0.84 0.04 305); 7.8:1 on --bg */
+    --accent: #f4a424;  /* the icon's amber; 6.3:1 on --bg */
+    --rule: rgba(255, 255, 255, 0.3);
+    --surface: rgba(255, 255, 255, 0.05);
+    --well: #2a1a3c;    /* the icon's ground */
+    --line: rgba(255, 255, 255, 0.55);
+    --symbol: #97c9fd;  /* oklch(0.82 0.09 250); a blue, well away from amber for color-blind readers */
+    --warn: #f57e4b;    /* oklch(0.72 0.16 43), the icon's orange a step lighter; 4.9:1 on --bg */
+    color-scheme: dark;
+  }
+
+  /* Cream: a light scheme on the icon's cream, with cobalt as the accent and a deep ink tinted toward it.
+     Coral is too light to be text on cream, so it shows in the mark and, deepened, as Fair Roll's symbols. */
+  html[data-scheme='cream'] {
+    --bg: #fef3e9;      /* the icon's ground */
+    --fg: #16213a;      /* oklch(0.25 0.05 265); 14.6:1 on --bg */
+    --muted: #535e75;   /* oklch(0.48 0.04 265); 6.0:1 on --bg, 5.3:1 on --well */
+    --accent: #2b52ca;  /* the icon's cobalt; 6.1:1 on --bg, 5.4:1 on --well */
+    --rule: rgba(22, 33, 58, 0.25);
+    --surface: rgba(255, 255, 255, 0.6);
+    --well: #f7e4d4;    /* oklch(0.93 0.03 65), a recessed cream */
+    --line: #727a8d;    /* oklch(0.58 0.03 265); 3.9:1 on --bg, 3.5:1 on --well */
+    --symbol: #b23b1d;  /* oklch(0.52 0.16 35), the icon's coral deepened to text; 4.8:1 on --well */
+    --warn: #a02262;    /* oklch(0.48 0.17 355), a berry */
+    color-scheme: light;
+  }
+
+  /* Mist: a light scheme on the icon's mist, with the icon's two greens as ink and accent.
+     The nearest relative of the site as built: the same green family, turned to daylight. */
+  html[data-scheme='mist'] {
+    --bg: #edf2ee;      /* the icon's ground */
+    --fg: #10261f;      /* the icon's deep green leaf; 14.1:1 on --bg */
+    --muted: #4b6057;   /* oklch(0.47 0.03 165); 6.0:1 on --bg, 5.5:1 on --well */
+    --accent: #106f47;  /* oklch(0.48 0.105 159), the icon's green #17794e a step deeper; 5.5:1 on --bg, 5.1:1 on --well */
+    --rule: rgba(16, 38, 31, 0.25);
+    --surface: rgba(255, 255, 255, 0.6);
+    --well: #e1eae5;    /* oklch(0.93 0.012 160) */
+    --line: #707e77;    /* oklch(0.58 0.02 165); 3.8:1 on --bg, 3.5:1 on --well */
+    --symbol: #5c46a7;  /* oklch(0.47 0.15 290), a violet: blue would merge with the green digits for tritanopes */
+    --warn: #a14206;    /* oklch(0.50 0.14 45) */
+    color-scheme: light;
+  }
+}
+
+/* The switch panel (scheme-switch.js). Its styles live here because the site's security policy blocks
+   inline styles. */
+.pv-sw { position: fixed; left: 16px; bottom: 16px; z-index: 2147483000; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem;
+  max-width: calc(100vw - 32px); padding: .3rem; border: 2px dashed #b9802c; border-radius: 24px; background: #fffaf0; color: #1b2420;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6); font: 700 14px/1 system-ui, sans-serif; }
+.pv-sw__label { padding: 0 .4rem 0 .55rem; }
+.pv-sw button { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .35rem .75rem .35rem .4rem; border: 0;
+  border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.pv-sw button[aria-pressed=true] { background: #1b2420; color: #fffaf0; }
+.pv-sw button:focus-visible { outline: 3px solid #b9802c; outline-offset: 2px; }
+.pv-sw__chip { width: 20px; height: 20px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(27, 36, 32, .35); }
+@media (max-width: 520px) { .pv-sw { left: 8px; right: 8px; bottom: 8px; max-width: none; } .pv-sw__label { display: none; } }
+@media print { .pv-sw { display: none; } }
