@@ -1,6 +1,6 @@
 // Accessibility scan of the built site with axe-core (WCAG 2.2 A and AA, plus best practices).
-// Serves dist/ locally, opens every page in headless Chrome, and fails on any violation. The site has one dark
-// scheme, so the scan runs with the visitor's system set to light, to prove the site ignores it. Reduced motion
+// Serves dist/ locally, opens every page in headless Chrome, and fails on any violation. The site has one light
+// scheme, so the scan runs with the visitor's system set to dark, to prove the site ignores it. Reduced motion
 // is on so pages are scanned in their settled state.
 // Run after `npm run build`. Needs Google Chrome or Chromium; set CHROME_PATH if it isn't found.
 // Talks to Chrome over its debugging protocol directly, so it adds no browser dependency.
@@ -141,7 +141,7 @@ try {
 
   const failures = [];
   await send('Emulation.setEmulatedMedia', { features: [
-    { name: 'prefers-color-scheme', value: 'light' },
+    { name: 'prefers-color-scheme', value: 'dark' },
     { name: 'prefers-reduced-motion', value: 'reduce' },
   ] });
   for (const page of pages) {

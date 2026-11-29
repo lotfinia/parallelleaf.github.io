@@ -23,6 +23,7 @@ It moved from GitHub Pages on November 29, 2026 ([DEPLOYMENT.md](DEPLOYMENT.md))
   - `scripts/`: the Cloudflare build (`ci-build.mjs`) and the checks
 - `wrangler.jsonc`: Cloudflare's config. The site is static files only, with no Worker code.
 - `_tests/`, `_tools/`: Fair Roll's tests and its wordlist and social-card tools. They aren't published.
+- `_schemes/`: the archive of color schemes from palette rounds, including the site's original green. It isn't published.
 - `DEPLOYMENT.md`: the move from GitHub Pages to Cloudflare, phase by phase.
 
 ## Working on it
@@ -57,6 +58,15 @@ That builds the site and serves it under Cloudflare's local runtime, so `_header
 - **No inline scripts, styles, or event handlers.** The security policy in `_headers` allows files from this site only, so anything inline would be blocked. `npm run check:inline` fails the build if any appears. `astro.config.mjs` stops Astro from inlining stylesheets.
 - **Page links end in a slash** (`/apps/`, not `/apps`). `npm run check:links` enforces it.
 - **Search engines:** every build says `noindex` unless the build variable `PUBLIC_INDEXABLE=true` is set. Only Cloudflare's production build sets it (DEPLOYMENT.md, Phase 5), so preview links never get indexed.
+
+## Colors
+
+The colors are **Mist Band**, chosen on November 29, 2026 from a round of schemes built from the leaf-mark icons. The choice is Parallel Leaf's: change it with a new round, not in passing.
+
+- A near-white page (`#F8FAF8`) with mist cards (`#EDF2EE`), deep-green text (`#10261F`), and one green accent (`#106F47`). They're tokens at the top of `style.css`. Fair Roll's own (its result panel, control borders, symbols, and warnings) are at the top of `fair-roll.css`.
+- One deep-green band at the foot of every page. The contact section and the footer carry the `band` class, and the colors flip inside it.
+- The mark is the mist icon, with a 1px ring so its tile shows on the page. The favicon, touch icon, and Fair Roll's social card match it.
+- The round's other schemes, and the original green, are in `_schemes/`.
 
 ## Fair Roll
 
