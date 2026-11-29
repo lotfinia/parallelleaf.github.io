@@ -73,7 +73,7 @@ The colors are **Mist Band** in light mode and **Canopy** in dark mode, both cho
 - One deep-green band at the foot of every page. The contact section and the footer carry the `band` class, and the colors flip inside it. In dark mode the band is a step darker than the page (`#05110D`).
 - The browser's toolbar follows the page: `theme-color` is `#F8FAF8` in light mode and `#10261F` in dark. Printing is always black on white.
 - The mark is the mist icon in both modes, with a 1px ring so its tile shows on the page. The favicon, touch icon, and both social cards match it.
-- **Checking dark mode:** development and preview links have a dashed color switch in the corner with Light and Dark buttons, so any page can be checked in either mode without changing the system setting. Its label collapses it. During a palette round it also lists the round's schemes. Its files are `public/schemes/` and `src/data/schemes.json`, and production builds leave it out.
+- **Checking dark mode:** development and preview links have a dashed color switch in the corner with Light, Dark, and Auto buttons, so any page can be checked in either mode without changing the system setting. Auto, the default, follows the system again, and `?theme=light`, `?theme=dark`, or `?theme=auto` in any address picks one. Its label collapses it. During a palette round it also lists the round's schemes. Its files are `public/schemes/` and `src/data/schemes.json`, and production builds leave it out.
 - Every past round's schemes, and the original green, are in `_schemes/`.
 
 ## Fair Roll

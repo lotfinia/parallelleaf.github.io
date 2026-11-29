@@ -47,7 +47,7 @@ const {
 const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true' && !noindex;
 const canonical = noindex ? null : new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL(shareImage.url, Astro.site).href;
-// The color switch (public/schemes/): Light and Dark buttons, and a palette round's schemes when one is open
+// The color switch (public/schemes/): Light, Dark, and Auto buttons, and a palette round's schemes when one is open
 // (src/data/schemes.json). It's on the same builds as the "Needs Parallel Leaf" notes: development and preview links,
 // never production. Production builds leave out public/schemes/ (astro.config.mjs), and both tags carry data-todo,
 // so check:notes fails if either ships.

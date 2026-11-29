@@ -6,7 +6,7 @@ The site's colors are **Mist Band** in light mode and **Canopy** in dark mode, b
 - `archive/2026-11-29-dark.css`: the dark mode round's three schemes, rewritten against the site as built. Each sets the dark-mode tokens only.
 - `archive/marks/`: the leaf mark recolored for each scheme of the first round, at 256px with transparent corners. The dark schemes all keep the site's own mist mark.
 - Each round's preview, with its switch, is on a tag: `schemes/2026-11-29-sky-sunset-cream-mist` for the first round and `schemes/2026-11-29-canopy-charcoal-dusk` for dark mode. Check out the tag and run `npm run dev` in `site/` to see it, or push the tag to a branch for a preview link.
-- The switch itself stays on preview links between rounds, with only its Light and Dark buttons (README, Colors). A new round lists its schemes in `site/src/data/schemes.json` and their colors in `site/public/schemes/schemes.css`.
+- The switch itself stays on preview links between rounds, with only its Light, Dark, and Auto buttons (README, Colors). A new round lists its schemes in `site/src/data/schemes.json` and their colors in `site/public/schemes/schemes.css`.
 
 ## Archive
 

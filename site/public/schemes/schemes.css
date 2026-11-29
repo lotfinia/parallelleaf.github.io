@@ -1,14 +1,14 @@
-/* The preview-only color switch (scheme-switch.js): its Light and Dark buttons, and the schemes of a palette round
-   when one is open. Preview and development builds only: Base.astro links this file when the "Needs Parallel Leaf"
-   notes show, and production builds leave out public/schemes/ (astro.config.mjs).
+/* The preview-only color switch (scheme-switch.js): its Light, Dark, and Auto buttons, and the schemes of a palette
+   round when one is open. Preview and development builds only: Base.astro links this file when the "Needs Parallel
+   Leaf" notes show, and production builds leave out public/schemes/ (astro.config.mjs).
 
    Between rounds this file holds only the mode rules and the panel. A round adds its schemes here, each scoped to
    html[data-scheme='<id>'] and overriding the tokens in style.css and fair-roll.css, inside @media screen so print
    keeps its black on white. A dark-mode scheme is also scoped to html[data-theme='dark']. Past rounds, with their
    rules, are in _schemes/archive/. */
 
-/* Light and Dark: the switch sets data-theme on <html>, from its buttons, ?theme=, or the system setting, and the
-   site's light-dark() tokens follow color-scheme. Screen only, so printing stays light. */
+/* The mode: the switch sets data-theme on <html> to light or dark, from its buttons, ?theme=, or (on Auto) the
+   system setting, and the site's light-dark() tokens follow color-scheme. Screen only, so printing stays light. */
 @media screen {
   html[data-theme='light'] { color-scheme: light; }
   html[data-theme='dark'] { color-scheme: dark; }
