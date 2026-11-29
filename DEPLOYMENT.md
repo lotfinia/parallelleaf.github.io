@@ -9,7 +9,7 @@ The site moves to Cloudflare Workers as static files, built from GitHub. Every b
 - [x] Nameservers changed at Hover to `magnolia.ns.cloudflare.com` and `ray.ns.cloudflare.com`. The registration stays at Hover and renews October 15, 2027. There's no DNSSEC and no CAA record.
 - [x] After the switch: the .com registry and three public resolvers see Cloudflare, every record resolves as before, and a test email to and from contact@ passed SPF, DKIM (signed for parallelleaf.com), and DMARC.
 - [ ] Leave every record at Hover untouched until at least December 6, 2026.
-- [ ] In Cloudflare, keep these off so the pages stay as built and the privacy policy stays true:
+- [x] In Cloudflare, keep these off so the pages stay as built and the privacy policy stays true. All three were checked off on November 29; email address obfuscation was on by default and was turned off that day.
   - email address obfuscation (Scrape Shield), which adds a script to pages with email addresses
   - Web Analytics, Cloudflare's script-based analytics. It isn't set up, as of November 29.
   - Bot Fight Mode and other bot-blocking features, which can set a cookie
@@ -59,32 +59,36 @@ On the Worker's **Domains** tab, under Worker URL:
 
 Then:
 
-- [x] Check the Astro pull request's preview link page by page against the live site, at phone and desktop widths. Previews show the "Needs Parallel Leaf" notes; production never does. Checked November 29: every element's position and size match the live site at 1280px and 375px on home, Web design, Apps, and Fair Roll. The headers, the `/privacy.html` redirect, and Fair Roll all work on Cloudflare, with no console errors and no scripts added by Cloudflare.
+- [x] Check the Astro pull request's preview link page by page against the live site, at phone and desktop widths. Previews show the "Needs Parallel Leaf" notes; production never does. Checked November 29: every element's position and size match the live site at 1280px and 375px on home, Web design, Apps, and Fair Roll. The preview also works in Safari, and Fair Roll's Copy button works over HTTPS. The headers, the `/privacy.html` redirect, and Fair Roll all work on Cloudflare, with no console errors and no scripts added by Cloudflare.
 
 Preview links answer unknown paths with a bare "Not found". Production serves the 404 page.
 
 ## Phase 5: the switch (a few minutes, at a quiet hour)
 
-1. [ ] **Merge** the Astro pull request into `main`. Workers Builds deploys production to the workers.dev address (`parallelleaf-site.<the account's workers.dev subdomain>.workers.dev`). Check it there first.
-2. [ ] **Indexing:** add the build variable `PUBLIC_INDEXABLE=true` to the production build only, and redeploy. Without it, every page says `noindex`.
-3. [ ] **Privacy policy:** set the effective date to the switch date, check the Hosting paragraph against what the Cloudflare account actually shows, and remove both "Needs Parallel Leaf" notes in `site/src/pages/privacy.astro`.
+There's no need to wait for the November 29 nameserver change to finish spreading. A resolver that still remembers Hover gets the GitHub Pages copy, whose content is the same, and identical mail records. The one precaution is step 6: keep GitHub Pages on for a couple of days after the switch, so nobody gets a GitHub 404 instead.
+
+1. [ ] **Privacy policy, on the pull request before merging:** set the effective date in `site/src/pages/privacy.astro` to the switch date, and remove the "Needs Parallel Leaf" note under it. That way production's first deploy is final.
+2. [ ] **Indexing:** in the Worker's Settings → Builds → Production tab, add the build variable `PUBLIC_INDEXABLE=true`. Production only: never on Previews Base. Without it, every page says `noindex`.
+3. [ ] **Merge** the Astro pull request into `main`, and check in the Worker's Deployments that the production build succeeded. Its workers.dev address can stay off. The preview link already showed the same build, apart from the notes and `noindex`.
 4. [ ] **DNS, in Cloudflare:**
    - Delete the four apex A records (`185.199.108–111.153`) and the `www` CNAME to `lotfinia.github.io`.
-   - Attach `parallelleaf.com` to the Worker: Workers & Pages → `parallelleaf-site` → Settings → Domains & Routes → Add → Custom domain.
+   - Attach `parallelleaf.com` to the Worker: Workers & Pages → `parallelleaf-site` → Domains → Add Domain.
    - Redirect `www`: add a proxied `www` record (CNAME `www` → `parallelleaf.com`, orange cloud), then a Redirect Rule sending `www.parallelleaf.com/*` to `https://parallelleaf.com/${1}`, 301, keeping the query string.
-   - Leave every mail record, the Google records, and `maskwell` exactly as they are.
+   - Leave every mail record, the Google records, and `maskwell` exactly as they are. Afterward, check that `fm1` to `fm3`, `4areu57c23zx`, and `maskwell` still say **DNS only**.
 5. [ ] **Check:**
    - every page, the 404 page, and `/privacy.html` → `/privacy/`
    - `curl -I https://parallelleaf.com/` shows the HSTS and content security policy headers, and no `set-cookie` header
-   - Fair Roll works, including its Copy button over HTTPS
+   - the pages have no `noindex`, and `robots.txt` allows everything and names the sitemap
+   - Fair Roll works, including its Copy button
    - the page source has no `/cdn-cgi/` script that Cloudflare added
    - mail still arrives, and a reply still passes SPF, DKIM, and DMARC
-6. [ ] **GitHub:** turn off GitHub Pages for this repository (Settings → Pages). This doesn't affect `maskwell.parallelleaf.com`, which is served from another repository. Delete the `github-pages` branch a week later.
+6. [ ] **GitHub, a couple of days after the switch:** turn off GitHub Pages for this repository (Settings → Pages). This doesn't affect `maskwell.parallelleaf.com`, which is served from another repository. Delete the `github-pages` branch a week after that.
 7. [ ] Optionally, rename the repository (for example to `parallelleaf.com`) and make it private. GitHub Pages was the only reason it had to be public.
 
 ## Phase 6: after the switch
 
 - [ ] After a week without trouble, raise HSTS to a year: `max-age=31536000` in `site/public/_headers`.
+- [ ] Check what Cloudflare's Security events shows for a blocked request against the privacy policy's Hosting paragraph, which says it can show details including the IP address. There's nothing to look at until Cloudflare serves the site.
 - [ ] Search Console: submit `https://parallelleaf.com/sitemap-index.xml`.
 - [ ] The wildcard TXT record (`*`, holding the Google verification string): check which method Search Console verified with, then delete it. It's probably a leftover, and it answers for any name that doesn't exist, which hides missing records.
 - [ ] `maskwell.parallelleaf.com` only works over http, because its certificate fails over https. Fix it with a Cloudflare Redirect Rule to `https://maskwell.app`, or retire the record and its GitHub Pages site together. Never retire just one of them, because a record left pointing at GitHub with no site behind it can be claimed by someone else.
