@@ -6,22 +6,43 @@
   src: url("fonts/urbanist-latin.woff2") format("woff2");
 }
 
-/* Colors: Mist Band, chosen in the palette round of November 29, 2026 (README, Colors). A near-white page with mist
-   cards, ink and accent from the mist leaf mark, and one deep-green band at the foot of every page. */
+/* Colors: Mist Band in light mode and Canopy in dark, chosen in the palette rounds of November 29, 2026 (README,
+   Colors). The site follows the visitor's system setting.
+   - Mist Band: a near-white page with mist cards, ink and accent from the mist leaf mark, and one deep-green band at
+     the foot of every page.
+   - Canopy: the band's deep green becomes the page, with lighter green cards and the band's mint as the accent, and
+     the band sinks a step darker.
+   Tokens that differ are light-dark(<light>, <dark>), picked by color-scheme. Browsers without light-dark() (Safari
+   before 17.5, Chrome before 123, Firefox before 120) skip the @supports block and keep the light values below. */
 :root {
-  --bg: #F8FAF8;      /* the page. Also the text on green fills: the Copy button, selected text */
-  --fg: #10261F;      /* the mark's deep green leaf; 15.2:1 on --bg, 14.1:1 on --surface */
-  --muted: #4B6057;   /* 6.4:1 on --bg, 6.0:1 on --surface */
-  --accent: #106F47;  /* the mark's green #17794E a step deeper, so it reads as text; 5.9:1 on --bg, 5.5:1 on --surface */
-  --rule: rgba(16, 38, 31, 0.35); /* hairlines and card borders, about 2.2:1 */
-  --surface: #EDF2EE; /* the cards: the mark's mist, set into the page */
-  /* The band (.band): the contact section and the footer, where the colors above flip */
-  --band: #10261F;
-  --band-fg: #F8FAF8;     /* 15.2:1 on --band */
-  --band-muted: #A5BFB0;  /* 8.1:1 */
-  --band-accent: #92DFA7; /* a mint for hover and focus; 10.1:1 */
-  --band-rule: rgba(248, 250, 248, 0.25);
+  --bg: #F8FAF8; --fg: #10261F; --muted: #4B6057; --accent: #106F47;
+  --rule: rgba(16, 38, 31, 0.35); --surface: #EDF2EE; --band: #10261F;
+  /* The band's own colors are the same in both modes */
+  --band-fg: #F8FAF8;     /* 15.2:1 on --band in light, 18.3:1 in dark */
+  --band-muted: #A5BFB0;  /* 8.1:1; 9.8:1 */
+  --band-accent: #92DFA7; /* a mint for hover and focus; 10.1:1; 12.2:1 */
+  --band-rule: rgba(248, 250, 248, 0.25); /* about 2.2:1; 2.1:1 */
   color-scheme: light;
+}
+@supports (color: light-dark(#000, #FFF)) {
+  :root {
+    color-scheme: light dark;
+    /* The page. Also the text on green fills: the Copy button, selected text */
+    --bg: light-dark(#F8FAF8, #10261F);
+    /* Light: the mark's deep green leaf, 15.2:1 on --bg, 14.1:1 on --surface. Dark: the mark's mist, 14.1:1, 12.1:1 */
+    --fg: light-dark(#10261F, #EDF2EE);
+    /* 6.4:1 on --bg, 6.0:1 on --surface. Dark: the band's muted text, 8.1:1, 7.0:1 */
+    --muted: light-dark(#4B6057, #A5BFB0);
+    /* Light: the mark's green #17794E a step deeper, so it reads as text, 5.9:1 on --bg, 5.5:1 on --surface.
+       Dark: the band's mint, 10.1:1, 8.7:1 */
+    --accent: light-dark(#106F47, #92DFA7);
+    /* Hairlines and card borders, about 2.2:1; 2.0:1 */
+    --rule: light-dark(rgba(16, 38, 31, 0.35), rgba(237, 242, 238, 0.22));
+    /* The cards. Light: the mark's mist, set into the page. Dark: a lighter green, rising out of it */
+    --surface: light-dark(#EDF2EE, #1B3229);
+    /* The band (.band): the contact section and the footer, where the colors above flip. Dark: 1.2:1 below the page */
+    --band: light-dark(#10261F, #05110D);
+  }
 }
 
 * { box-sizing: border-box; }

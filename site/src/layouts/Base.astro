@@ -5,6 +5,7 @@
 // after it in the cascade.
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import round from '../data/schemes.json';
 
 interface ShareImage { url: string; width: number; height: number; alt: string; type?: string }
 interface Props {
@@ -46,6 +47,11 @@ const {
 const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true' && !noindex;
 const canonical = noindex ? null : new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL(shareImage.url, Astro.site).href;
+// The color switch (public/schemes/): Light and Dark buttons, and a palette round's schemes when one is open
+// (src/data/schemes.json). It's on the same builds as the "Needs Parallel Leaf" notes: development and preview links,
+// never production. Production builds leave out public/schemes/ (astro.config.mjs), and both tags carry data-todo,
+// so check:notes fails if either ships.
+const showSchemes = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_TODOS === 'true';
 ---
 <!doctype html>
 <html lang="en-US">
@@ -72,12 +78,16 @@ const image = new URL(shareImage.url, Astro.site).href;
     </>
   )}
   {!indexable && <meta name="robots" content="noindex">}
-  <meta name="theme-color" content="#F8FAF8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F8FAF8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10261F" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <slot name="head" />
+  {showSchemes && <link rel="stylesheet" href="/schemes/schemes.css" data-todo>}
+  {showSchemes && <script is:inline src="/schemes/scheme-switch.js" data-todo data-schemes={JSON.stringify(round.schemes)} data-built={JSON.stringify(round.built)}></script>}
 </head>
 <body>
   {nav && <Header />}
