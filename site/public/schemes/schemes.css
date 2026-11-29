@@ -1,0 +1,104 @@
+/* Dark mode round, November 29, 2026: three dark-mode schemes for Mist Band, which stays the light look.
+   Preview and development builds only (Base.astro links this file when the "Needs Parallel Leaf" notes show).
+   This branch, schemes-dark-review, is for review and is never merged.
+
+   Each scheme applies only in dark mode: html[data-theme='dark'][data-scheme='<id>'], set by scheme-switch.js from
+   its Light and Dark buttons, ?theme=, or the system setting. In light mode every scheme shows Mist Band as built.
+   Each overrides the tokens in style.css and fair-roll.css. Rules are screen-only, so the print stylesheet keeps its
+   black on white. OKLCH values are in the comments; the hex values are what ship. Contrast is against the page
+   (bg), the cards (surface), and Fair Roll's result panel and inputs (well).
+   All three keep the band's mint as the accent, so the Copy button and selected text are the page color on mint.
+   Fair Roll's warning is a rose, not the light scheme's orange: a light orange next to the mint reads as one color
+   for red-green color-blind visitors. Its symbols are a soft violet, away from the green digits for tritanopes. */
+
+@media screen {
+  /* Canopy: the band becomes the page. The band's deep green, the mark's leaf, is the ground, with lighter green
+     cards, and the band itself sinks a step darker, so at the foot of the page it nearly disappears. */
+  html[data-theme='dark'][data-scheme='canopy'] {
+    --bg: #10261F;      /* oklch(0.25 0.031 171), the band's deep green */
+    --fg: #EDF2EE;      /* the mark's mist; 14.1:1 on --bg, 12.1:1 on --surface */
+    --muted: #A5BFB0;   /* oklch(0.78 0.035 160), the band's muted text; 8.1:1 on --bg, 7.0:1 on --surface */
+    --accent: #92DFA7;  /* oklch(0.84 0.11 152), the band's mint; 10.1:1 on --bg, 8.7:1 on --surface, 11.3:1 on --well */
+    --rule: rgba(237, 242, 238, 0.22); /* about 2.0:1 */
+    --surface: #1B3229; /* oklch(0.30 0.034 167): the cards rise out of the page */
+    --band: #05110D;    /* oklch(0.16 0.021 172), 1.2:1 against the page */
+    --band-fg: #F8FAF8;     /* 18.3:1 */
+    --band-muted: #A5BFB0;  /* 9.8:1 */
+    --band-accent: #92DFA7; /* 12.2:1 */
+    --band-rule: rgba(248, 250, 248, 0.22);
+    --well: #091B15;    /* oklch(0.20 0.027 170), recessed below the page */
+    --line: #6F8178;    /* oklch(0.59 0.025 164); 3.9:1 on --bg, 4.3:1 on --well */
+    --symbol: #BFB2F9;  /* oklch(0.80 0.10 292); 9.3:1 on --well */
+    --warn: #EEA3C9;    /* oklch(0.80 0.10 348); 8.1:1 on --bg, 9.1:1 on --well */
+    color-scheme: dark;
+  }
+
+  /* Charcoal: Mist Band's layout at night. A near-black page, barely tinted toward the green, with dark gray cards,
+     and the band kept as the one green field at the foot, lifted a little so it reads against the black. */
+  html[data-theme='dark'][data-scheme='charcoal'] {
+    --bg: #111312;      /* oklch(0.18 0.004 165) */
+    --fg: #EDF2EE;      /* 16.5:1 on --bg, 14.7:1 on --surface */
+    --muted: #AAB6B0;   /* oklch(0.77 0.016 165); 8.9:1 on --bg, 8.0:1 on --surface */
+    --accent: #92DFA7;  /* 11.9:1 on --bg, 10.6:1 on --surface, 12.5:1 on --well */
+    --rule: rgba(237, 242, 238, 0.22); /* about 1.9:1 */
+    --surface: #1B1F1D; /* oklch(0.23 0.007 164) */
+    --band: #0E3B29;    /* oklch(0.32 0.059 163), a deep green; 1.5:1 against the page */
+    --band-fg: #F8FAF8;     /* 11.9:1 */
+    --band-muted: #B2CCBC;  /* oklch(0.82 0.036 159); 7.3:1 */
+    --band-accent: #92DFA7; /* 8.0:1 */
+    --band-rule: rgba(248, 250, 248, 0.25);
+    --well: #0A0C0B;    /* oklch(0.15 0.004 164) */
+    --line: #666E6A;    /* oklch(0.53 0.012 165); 3.6:1 on --bg, 3.7:1 on --well */
+    --symbol: #BFB2F9;  /* 10.2:1 on --well */
+    --warn: #EEA3C9;    /* 9.5:1 on --bg, 10.0:1 on --well */
+    color-scheme: dark;
+  }
+
+  /* Dusk: a dim mode. A gray-green page lighter than most dark modes, with the cards set into it as in light mode,
+     and the band exactly as built (#10261F), still the darkest field on the page. White text is 11.9:1, which is
+     the cost of a dim page. */
+  html[data-theme='dark'][data-scheme='dusk'] {
+    --bg: #283730;      /* oklch(0.32 0.023 165) */
+    --fg: #F8FAF8;      /* 11.9:1 on --bg, 13.3:1 on --surface */
+    --muted: #BECDC6;   /* oklch(0.84 0.019 166); 7.6:1 on --bg, 8.5:1 on --surface */
+    --accent: #99E6AD;  /* oklch(0.86 0.11 152), the mint a step lighter; 8.5:1 on --bg, 9.5:1 on --surface, 10.4:1 on --well */
+    --rule: rgba(248, 250, 248, 0.25); /* about 2.2:1 */
+    --surface: #212F29; /* oklch(0.29 0.022 167): the cards sink into the page */
+    --band: #10261F;    /* as built; 1.3:1 against the page */
+    --band-fg: #F8FAF8;     /* 15.2:1 */
+    --band-muted: #A5BFB0;  /* 8.1:1 */
+    --band-accent: #92DFA7; /* 10.1:1 */
+    --band-rule: rgba(248, 250, 248, 0.25);
+    --well: #1C2823;    /* oklch(0.26 0.019 167) */
+    --line: #87968F;    /* oklch(0.66 0.020 166); 4.0:1 on --bg, 4.9:1 on --well */
+    --symbol: #CEC5FE;  /* oklch(0.85 0.079 292); 9.5:1 on --well */
+    --warn: #EEA3C9;    /* 6.4:1 on --bg, 7.8:1 on --well */
+    color-scheme: dark;
+  }
+}
+
+/* The switch panel (scheme-switch.js). Its styles live here because the site's security policy blocks
+   inline styles. "Scheme" is a button that collapses the panel to itself, with a summary of what's showing. */
+.pv-sw { position: fixed; left: 16px; bottom: 16px; z-index: 2147483000; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem;
+  max-width: calc(100vw - 32px); padding: .3rem; border: 2px dashed #b9802c; border-radius: 24px; background: #fffaf0; color: #1b2420;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6); font: 700 14px/1 system-ui, sans-serif; }
+.pv-sw button { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .35rem .75rem .35rem .4rem; border: 0;
+  border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.pv-sw button:hover { background: rgba(27, 36, 32, .08); }
+.pv-sw button[aria-pressed=true] { background: #1b2420; color: #fffaf0; }
+.pv-sw button:focus-visible { outline: 3px solid #b9802c; outline-offset: 2px; }
+.pv-sw .pv-sw__label { padding: .35rem .7rem .35rem .65rem; }
+.pv-sw__label::before { content: ""; width: 6px; height: 6px; margin: 0 .2rem 0 .1rem; border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg); }
+.pv-sw__label[aria-expanded=false]::before { transform: rotate(-45deg); }
+.pv-sw__now { font-weight: 500; color: #4a5550; }
+.pv-sw__options { display: contents; }
+.pv-sw__options[hidden] { display: none; }
+.pv-sw__mode { display: inline-flex; gap: .25rem; margin-left: .2rem; padding-left: .45rem; border-left: 1.5px solid rgba(27, 36, 32, .25); }
+.pv-sw__mode button { padding: .35rem .8rem; }
+.pv-sw__chip { width: 20px; height: 20px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(27, 36, 32, .35); }
+@media (max-width: 520px) {
+  .pv-sw { left: 8px; right: 8px; bottom: 8px; max-width: none; }
+  .pv-sw[data-open=false] { right: auto; }
+}
+@media print { .pv-sw { display: none; } }

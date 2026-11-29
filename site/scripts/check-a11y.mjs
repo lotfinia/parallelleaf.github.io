@@ -1,7 +1,8 @@
 // Accessibility scan of the built site with axe-core (WCAG 2.2 A and AA, plus best practices).
 // Serves dist/ locally, opens every page in headless Chrome, and fails on any violation. The site has one light
 // scheme, so the scan runs with the visitor's system set to dark, to prove the site ignores it. Reduced motion
-// is on so pages are scanned in their settled state.
+// is on so pages are scanned in their settled state. A palette round's preview build can be scanned per scheme
+// and per mode instead (SCHEMES and THEMES, below).
 // Run after `npm run build`. Needs Google Chrome or Chromium; set CHROME_PATH if it isn't found.
 // Talks to Chrome over its debugging protocol directly, so it adds no browser dependency.
 import { spawn, spawnSync } from 'node:child_process';
@@ -31,6 +32,16 @@ function* walk(dir) {
   }
 }
 const pages = [...walk(dist)].map((p) => (p.endsWith('/index.html') ? p.slice(0, -'index.html'.length) : p)).sort();
+
+// SCHEMES scans every page once per scheme of a palette round (?scheme=<id>, read by public/schemes/scheme-switch.js).
+// SCHEMES=all means as built plus every scheme in src/data/schemes.json; SCHEMES=,canopy names them (empty is as built).
+// THEMES=light,dark scans each of those in both modes (?theme=, with the system set to match).
+// Both need a preview build, which has the switch: `npm run check:schemes` builds one and scans everything.
+const roundFile = join(root, 'src', 'data', 'schemes.json');
+const schemes = process.env.SCHEMES === undefined ? [null]
+  : process.env.SCHEMES === 'all' ? ['', ...JSON.parse(readFileSync(roundFile, 'utf8')).schemes.map((s) => s.id)]
+  : process.env.SCHEMES.split(',').map((s) => s.trim());
+const themes = process.env.THEMES === undefined ? [null] : process.env.THEMES.split(',').map((t) => t.trim()).filter(Boolean);
 
 // A small static server that behaves like the Cloudflare assets setup: /x/ serves x/index.html,
 // /x redirects to /x/, unknown paths get 404.html with a 404 status.
@@ -140,31 +151,46 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 
   const failures = [];
-  await send('Emulation.setEmulatedMedia', { features: [
-    { name: 'prefers-color-scheme', value: 'dark' },
-    { name: 'prefers-reduced-motion', value: 'reduce' },
-  ] });
-  for (const page of pages) {
-    const loaded = once('Page.loadEventFired', 20000);
-    await send('Page.navigate', { url: base + page });
-    await loaded;
-    await evaluate('document.fonts.ready.then(() => new Promise(r => setTimeout(r, 250)))');
-    if (!(await evaluate('typeof axe !== "undefined"'))) await evaluate(axeSource);
-    const violations = await evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(TAGS)} } }).then(r => r.violations.map(v => ({
-      id: v.id, impact: v.impact, help: v.help,
-      nodes: v.nodes.slice(0, 3).map(n => n.target.join(' ') + (n.any[0] && n.any[0].data && n.any[0].data.contrastRatio ? ' (' + n.any[0].data.fgColor + ' on ' + n.any[0].data.bgColor + ', ' + n.any[0].data.contrastRatio + ':1)' : '')),
-      count: v.nodes.length,
-    })))`);
-    console.log(`${violations.length ? 'FAIL' : 'ok  '} ${page}`);
-    for (const v of violations) {
-      failures.push(`${page}: ${v.id} (${v.impact}, ${v.count}): ${v.help}\n      ${v.nodes.join('\n      ')}`);
+  for (const theme of themes) {
+    await send('Emulation.setEmulatedMedia', { features: [
+      { name: 'prefers-color-scheme', value: theme ?? 'dark' },
+      { name: 'prefers-reduced-motion', value: 'reduce' },
+    ] });
+    for (const scheme of schemes) {
+      const params = [scheme === null ? null : `scheme=${scheme}`, theme === null ? null : `theme=${theme}`].filter(Boolean);
+      const label = [scheme === null ? null : scheme || 'as built', theme].filter(Boolean).join(', ');
+      if (label) console.log(`\n${label[0].toUpperCase()}${label.slice(1)}`);
+      for (const page of pages) {
+        const loaded = once('Page.loadEventFired', 20000);
+        await send('Page.navigate', { url: base + page + (params.length ? `?${params.join('&')}` : '') });
+        await loaded;
+        await evaluate('document.fonts.ready.then(() => new Promise(r => setTimeout(r, 250)))');
+        const name = label ? `${label}: ${page}` : page;
+        const applied = await evaluate('[document.documentElement.dataset.scheme || "", document.documentElement.dataset.theme || ""]');
+        if ((scheme !== null && applied[0] !== scheme) || (theme !== null && applied[1] !== theme)) {
+          failures.push(`${name}: the scheme or mode didn't apply. Is this a preview build (npm run build:preview)?`);
+          console.log(`FAIL ${page}`);
+          continue;
+        }
+        if (!(await evaluate('typeof axe !== "undefined"'))) await evaluate(axeSource);
+        const violations = await evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(TAGS)} } }).then(r => r.violations.map(v => ({
+          id: v.id, impact: v.impact, help: v.help,
+          nodes: v.nodes.slice(0, 3).map(n => n.target.join(' ') + (n.any[0] && n.any[0].data && n.any[0].data.contrastRatio ? ' (' + n.any[0].data.fgColor + ' on ' + n.any[0].data.bgColor + ', ' + n.any[0].data.contrastRatio + ':1)' : '')),
+          count: v.nodes.length,
+        })))`);
+        console.log(`${violations.length ? 'FAIL' : 'ok  '} ${page}`);
+        for (const v of violations) {
+          failures.push(`${name}: ${v.id} (${v.impact}, ${v.count}): ${v.help}\n      ${v.nodes.join('\n      ')}`);
+        }
+      }
     }
   }
   if (failures.length) {
     console.error(`\n${failures.length} accessibility violation${failures.length === 1 ? '' : 's'}:`);
     for (const f of failures) console.error(`  ${f}`);
   } else {
-    console.log(`\nNo accessibility violations on ${pages.length} pages (axe ${axeSource.match(/axe v([\d.]+)/)?.[1] ?? ''}).`);
+    const runs = (schemes[0] === null ? 1 : schemes.length) * (themes[0] === null ? 1 : themes.length);
+    console.log(`\nNo accessibility violations on ${pages.length} pages${runs > 1 ? `, ${runs} times (${schemes[0] === null ? 1 : schemes.length} schemes, ${themes[0] === null ? 1 : themes.length} modes)` : ''} (axe ${axeSource.match(/axe v([\d.]+)/)?.[1] ?? ''}).`);
     exitCode = 0;
   }
 } catch (e) {

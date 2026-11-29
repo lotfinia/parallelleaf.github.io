@@ -1,0 +1,29 @@
+{
+  "_about": "The dark-mode palette round on the schemes-dark-review branch (November 29, 2026). Base.astro hands this to the preview-only switch. Each scheme's colors are in public/schemes/schemes.css. mode says the schemes are for dark mode: the switch's Dark button shows them, its Light button shows the site as built, and the comparison sheets show them in dark.",
+  "title": "Dark mode round, November 29, 2026",
+  "mode": "dark",
+  "built": { "name": "As built", "chip": ["#F8FAF8", "#10261F"], "theme": "#F8FAF8", "source": "Mist Band, light only, as it ships" },
+  "schemes": [
+    {
+      "id": "canopy",
+      "name": "Canopy",
+      "chip": ["#10261F", "#92DFA7"],
+      "theme": "#10261F",
+      "source": "The band's deep green #10261F as the page, the band a step darker, the band's mint as the accent"
+    },
+    {
+      "id": "charcoal",
+      "name": "Charcoal",
+      "chip": ["#111312", "#0E3B29"],
+      "theme": "#111312",
+      "source": "Mist Band's layout at night: a near-black page #111312, with the green band #0E3B29 kept"
+    },
+    {
+      "id": "dusk",
+      "name": "Dusk",
+      "chip": ["#283730", "#10261F"],
+      "theme": "#283730",
+      "source": "A dim mode: a gray-green page #283730, cards set into it, and the band unchanged at #10261F"
+    }
+  ]
+}
