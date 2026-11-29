@@ -13,6 +13,8 @@ The site moves to Cloudflare Workers as static files, built from GitHub. Every b
 
 Mail is Fastmail: MX `us1`/`us2-smtp.messagingengine.com`, SPF, DKIM CNAMEs `fm1` to `fm3` (Fastmail rotates keys, so only one of the three holds a key at a time), and DMARC `p=none`. Google's verification is the CNAME `4areu57c23zx`.
 
+**Never proxy the DKIM or Google records.** A proxied record answers with Cloudflare's own addresses instead of its target, so a proxied DKIM record makes every outgoing message fail DKIM. On November 29, all 10 A and CNAME records were found switched to Proxied after an attempt to add the domain to the Worker. They were set back to DNS only the same day, and the DKIM key resolved again. After any change in the DNS dashboard, check that the `fm1` to `fm3` and `4areu57c23zx` records still say DNS only.
+
 ## Phase 2: freeze the live copy ✅ November 29, 2026
 
 - [x] `github-pages` branch made from `main`, and GitHub Pages switched to serve it. `main` can change without touching the live site.
@@ -36,10 +38,20 @@ During setup:
 - [ ] Under advanced settings, **Path** `site`. The setup form calls it Path; after setup, Settings → Build calls the same field Root directory.
 - [ ] The first production build fails, because `main` doesn't have the Astro site until the switch. That's expected: nothing deploys, and parallelleaf.com still points at GitHub Pages.
 
-After setup, in the Worker's Settings → Build:
+After setup, in the Worker's Settings → Builds. This Worker uses Cloudflare's newer previews model, so the section has two tabs, **Production** and **Previews Base**, each with its own settings. There's no "Branch control" row.
 
-- [ ] **Build watch paths:** include `site/*, wrangler.jsonc`, exclude nothing, so documentation-only merges don't rebuild production. The setup form has no field for these.
-- [ ] **Branch control:** production branch `main`, and **Enable Preview Builds** checked. Preview builds run the build command, then the Preview command (default `npx wrangler preview`), and comment a preview link on the pull request. They start with the next push to a branch after this is set up. Branch builds ignore the dashboard's build settings and run from the repository root with nothing installed, which is why `wrangler.jsonc` sits at the root with its own `build.command`.
+- [x] **Production tab:** production branch `main`, and build watch paths include `site/*, wrangler.jsonc`, so documentation-only merges don't rebuild production. The setup form has no field for watch paths.
+- [x] **Previews Base tab:** **Builds for Preview branches** on (it was on by default), Preview command `npx wrangler preview`, watch paths `*`. Branch builds run from the repository root with nothing installed, which is why `wrangler.jsonc` sits at the root with its own `build.command`.
+- [x] **No "This project is disconnected from your Git account" banner.** While it showed, Cloudflare could clone for a manual build but never heard about pushes, so nothing built. Fix it with **Manage** next to the Git repository: in GitHub's settings for the Cloudflare Workers and Pages app, include `lotfinia/parallelleaf.github.io` under Repository access. Fixed November 29.
+
+On the Worker's **Domains** tab, under Worker URL:
+
+- [ ] **Preview** (`*-parallelleaf-site.bob-74c.workers.dev`) switched on. Without it, preview branches build but produce no link.
+- [ ] Leave **Production** (`parallelleaf-site.bob-74c.workers.dev`) off until Phase 5.
+- **Don't use Add Domain before Phase 5.** Attaching parallelleaf.com is the switch itself. While the GitHub Pages records exist, Cloudflare refuses with "Hostname 'parallelleaf.com' already has externally managed DNS records," and deleting them first would take the site offline.
+
+Then:
+
 - [ ] Check the Astro pull request's preview link page by page against the live site, at phone and desktop widths. Previews show the "Needs Parallel Leaf" notes; production never does.
 
 Preview links answer unknown paths with a bare "Not found". Production serves the 404 page.
