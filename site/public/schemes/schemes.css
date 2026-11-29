@@ -8,25 +8,25 @@
    scheme-switch.js along with theme-color. */
 
 @media screen {
-  /* Sky: the navy icon turned inside out. Its sky leaf is the ground and navy does the rest: text, links, buttons.
-     The mark is the navy icon unchanged, so its navy tile stands out on the page.
-     (It replaces Navy, a navy ground with an orange accent, which read too much like the site as built.
-     Navy is in this branch's first commit, 72ac2ff, if it's wanted back.) */
+  /* Sky: the navy icon's ground as the page, with sky-blue text where the site as built has white.
+     Links and buttons take a paler sky, so hovers have something to change to. The icon's orange marks Fair Roll's
+     digits, and its symbols are white, so words, digits, and symbols stay three colors for color-blind readers too.
+     (It replaces Navy, white text with an orange accent, which read too much like the site as built. An earlier Sky,
+     the reverse of this one, is in commit 31b45ef; Navy is in 72ac2ff.) */
   html[data-scheme='sky'] {
-    --bg: #72bcf5;      /* oklch(0.77 0.11 243): the icon's sky #4ca2e1 (L 0.69) a step lighter. On the icon's own
-                           sky, navy text is 6.0:1 and no muted text color both reads as lighter and passes 4.5:1 */
-    --fg: #0f1f3c;      /* the icon's navy; 8.0:1 on --bg */
-    --muted: #253f5c;   /* oklch(0.36 0.06 252); 5.3:1 on --bg */
-    --accent: #17397b;  /* oklch(0.36 0.12 262), a royal navy; 5.4:1 on --bg. Navy itself as the accent would leave
-                           hovers with nothing to change to */
-    --rule: rgba(15, 31, 60, 0.35);
-    --surface: rgba(255, 255, 255, 0.25);
-    --well: #daeefe;    /* oklch(0.94 0.03 240), a pale sky for Fair Roll's result and inputs */
-    --line: #415771;    /* oklch(0.45 0.05 252); 3.6:1 on --bg, 6.2:1 on --well */
-    --digit: #a94800;   /* oklch(0.52 0.15 52), the icon's orange deepened to text; 4.9:1 on --well */
-    --symbol: #6941a1;  /* oklch(0.47 0.15 300), a violet; 6.1:1 on --well */
-    --warn: #861118;    /* oklch(0.40 0.15 25), a deep red; 4.9:1 on --bg */
-    color-scheme: light;
+    --bg: #0f1f3c;      /* the icon's navy, so its tile needs the ring below */
+    --fg: #72bcf5;      /* oklch(0.77 0.11 243), the icon's sky #4ca2e1 a step lighter: 8.0:1 on --bg, where the
+                           icon's own sky is 5.9:1 and leaves no room for a muted text color */
+    --muted: #6e97bb;   /* oklch(0.66 0.07 245); 5.3:1 on --bg, 4.8:1 on cards */
+    --accent: #aedeff;  /* oklch(0.88 0.07 240), a pale sky; 11.5:1 on --bg */
+    --rule: rgba(114, 188, 245, 0.35);
+    --surface: rgba(114, 188, 245, 0.06);
+    --well: #07132a;    /* oklch(0.19 0.05 261), a deeper navy for Fair Roll's result and inputs */
+    --line: rgba(114, 188, 245, 0.6); /* 3.8:1 on --bg, 4.0:1 on --well */
+    --digit: #f08c39;   /* the icon's orange; 7.5:1 on --well */
+    --symbol: #FFFFFF;
+    --warn: #f59aa1;    /* oklch(0.78 0.11 15), a rose */
+    color-scheme: dark;
   }
 
   /* Sunset: a deep plum ground with the amber leaf as the accent. The orange leaf is Fair Roll's warning color. */
@@ -75,8 +75,10 @@
     --warn: #a14206;    /* oklch(0.50 0.14 45) */
     color-scheme: light;
   }
-  /* The mark's tile is the page's own mist, so a 1px ring in the rule color sets it off, as the cards are.
-     22.5% matches the tile's corner radius. */
+  /* In these schemes the mark's tile is the page's own color, so a 1px ring in the rule color sets it off, as the
+     cards are. 22.5% matches the tile's corner radius. */
+  html[data-scheme='sky'] .brand img,
+  html[data-scheme='cream'] .brand img,
   html[data-scheme='mist'] .brand img { border-radius: 22.5%; box-shadow: 0 0 0 1px var(--rule); }
 }
 
