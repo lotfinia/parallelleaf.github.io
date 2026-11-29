@@ -13,9 +13,9 @@ interface Props {
   /** The link-preview title and description, when they differ from the page's own. */
   shareTitle?: string;
   shareDescription?: string;
-  /** The link-preview image. The default is the 256px mark. */
+  /** The link-preview image. The default is the site's 1200x630 card (source: _tools/site-card.html). */
   shareImage?: ShareImage;
-  /** A large link preview, for pages with a 1200x630 card. */
+  /** A large link preview. The default is large for an image 1200px wide or more, as both cards are. */
   largeCard?: boolean;
   /** Pages that aren't real addresses (the 404 page): no canonical link, no preview tags, never indexed. */
   noindex?: boolean;
@@ -23,19 +23,20 @@ interface Props {
   nav?: boolean;
 }
 
-const mark: ShareImage = {
-  url: '/assets/icon.png',
-  width: 256,
-  height: 256,
-  alt: 'The Parallel Leaf mark: a leaf split down its midrib.',
+const siteCard: ShareImage = {
+  url: '/assets/social-card.png',
+  type: 'image/png',
+  width: 1200,
+  height: 630,
+  alt: 'The Parallel Leaf mark and name, the line “An independent digital studio dedicated to building focused products for our clients and ourselves,” and Web design and Apps on a deep-green band.',
 };
 const {
   title,
   description,
   shareTitle = title,
   shareDescription = description,
-  shareImage = mark,
-  largeCard = false,
+  shareImage = siteCard,
+  largeCard = shareImage.width >= 1200,
   noindex = false,
   nav = false,
 } = Astro.props;
