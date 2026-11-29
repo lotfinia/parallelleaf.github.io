@@ -33,6 +33,14 @@
       "theme": "#edf2ee",
       "mark": "/schemes/mist-mark.png",
       "source": "From the mist icon: ground #edf2ee, green #17794e, deep green #10261f"
+    },
+    {
+      "id": "mist-white",
+      "name": "Mist White",
+      "chip": ["#f8faf8", "#106f47"],
+      "theme": "#f8faf8",
+      "mark": "/schemes/mist-mark.png",
+      "source": "Mist with the page and cards swapped: a near-white page #f8faf8, mist cards #edf2ee"
     }
   ]
 }

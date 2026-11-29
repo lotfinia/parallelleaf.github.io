@@ -102,7 +102,7 @@ try {
   }
 
   // One sheet per page: a column per scheme, the desktop shot at half size above the phone shot at full size.
-  await send('Emulation.setDeviceMetricsOverride', { width: 3400, height: 1200, deviceScaleFactor: 1, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', { width: 64 + schemes.length * 664, height: 1200, deviceScaleFactor: 1, mobile: false });
   for (const page of pages) {
     const cols = schemes.map((s) => `<figure><figcaption><b>${s.name}</b>${s.source ? `<span>${s.source.replace(/^From the /, '')}</span>` : '<span>The site as it ships</span>'}</figcaption>
       <img class="d" src="shots/${slug(page)}-${s.id || 'built'}-desktop.png"><img class="p" src="shots/${slug(page)}-${s.id || 'built'}-phone.png"></figure>`).join('');
@@ -110,7 +110,7 @@ try {
       body{margin:0;padding:32px;background:#d9d9d6;font:15px/1.35 system-ui,sans-serif;color:#1b1b1b}
       h1{margin:0 0 24px;font-size:28px} h1 small{font-weight:500;color:#555;margin-left:12px;font-size:17px}
       .grid{display:flex;gap:24px;align-items:flex-start} figure{margin:0;width:640px;display:flex;flex-direction:column;gap:16px}
-      figcaption b{display:block;font-size:22px} figcaption span{color:#555}
+      figcaption{min-height:72px} figcaption b{display:block;font-size:22px} figcaption span{color:#555}
       img{display:block;box-shadow:0 1px 3px rgba(0,0,0,.25)} .d{width:640px} .p{width:390px}</style>
       <h1>${page === '/' ? 'Home' : page}<small>Palette round, November 29, 2026 · desktop at 1280px (shown at half size), phone at 390px</small></h1><div class="grid">${cols}</div>`;
     const sheet = join(out, `${slug(page)}.html`);
