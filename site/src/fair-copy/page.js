@@ -10,6 +10,7 @@ const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementB
 const LANGUAGES = {
   json: { name: 'JSON', partial: false, keywords: 'preserve' },
   mdx: { name: 'MDX', partial: true, keywords: 'upper' },
+  m: { name: 'Power Query M', partial: false, keywords: 'preserve' },
   tsql: { name: 'T-SQL', partial: true, keywords: 'preserve' },
   bigquery: { name: 'BigQuery SQL', partial: true, keywords: 'preserve' },
 };

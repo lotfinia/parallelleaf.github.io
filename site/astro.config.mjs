@@ -18,6 +18,19 @@ const previewOnly = {
   },
 };
 
+// Microsoft's Power Query parser bundles its error messages in about 40 languages, a third of its size. Fair Copy
+// shows them in US English, which is template.json (DefaultTemplates), so the others are left out of the worker's
+// bundle. If the parser ever moves these files, this stops matching and the bundle is just bigger again.
+/** @type {import('vite').Plugin} */
+const powerQueryInEnglish = {
+  name: 'power-query-in-english',
+  enforce: 'pre',
+  load(id) {
+    if (/powerquery-parser[\\/].*[\\/]localization[\\/]templates[\\/]template\.[a-z]{2}(?:-[A-Za-z]+)+\.json$/.test(id)) return '{}';
+    return null;
+  },
+};
+
 export default defineConfig({
   // The real domain: canonical links, the sitemap, and check-links use it.
   site: 'https://parallelleaf.com',
@@ -30,7 +43,7 @@ export default defineConfig({
   },
   vite: {
     // Fair Copy's worker loads each language's code only when it's needed, which needs a module worker.
-    worker: { format: 'es' },
+    worker: { format: 'es', plugins: () => [powerQueryInEnglish] },
   },
   // The 404 page isn't a real address, so it stays out of the sitemap.
   integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') }), previewOnly],

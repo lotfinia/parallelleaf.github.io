@@ -3,6 +3,7 @@
 const LANGUAGES = {
   json: () => import('./json.js'),
   mdx: () => import('./mdx.js'),
+  m: () => import('./m.js'),
   tsql: () => import('./sql.js'),
   bigquery: () => import('./sql.js'),
 };
@@ -23,7 +24,8 @@ self.addEventListener('message', async ({ data }) => {
   }
   try {
     const run = action === 'format' ? language.format : language.check;
-    self.postMessage({ id, ok: true, result: run(text, { ...options, lang }) });
+    // Power Query's formatter answers asynchronously; the others straight away.
+    self.postMessage({ id, ok: true, result: await run(text, { ...options, lang }) });
   } catch {
     self.postMessage({ id, ok: false, stage: 'run' });
   }

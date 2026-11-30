@@ -2,10 +2,10 @@
 import Base from '../../layouts/Base.astro';
 ---
 <Base
-  title="Fair Copy · JSON, MDX, and SQL Formatter · Parallel Leaf"
-  description="Fair Copy checks and formats JSON, MDX, T-SQL, and BigQuery SQL in your browser. Nothing you paste leaves the page."
-  shareTitle="Fair Copy · JSON, MDX, and SQL Formatter"
-  shareDescription="Check and format JSON, MDX, T-SQL, and BigQuery in your browser. Nothing you paste leaves the page."
+  title="Fair Copy · JSON, MDX, Power Query, and SQL Formatter · Parallel Leaf"
+  description="Fair Copy checks and formats JSON, MDX, Power Query M, T-SQL, and BigQuery SQL in your browser. Nothing you paste leaves the page."
+  shareTitle="Fair Copy · JSON, MDX, Power Query, and SQL Formatter"
+  shareDescription="Check and format JSON, MDX, Power Query M, T-SQL, and BigQuery in your browser. Nothing you paste leaves the page."
   nav
 >
   <Fragment slot="head-first">
@@ -22,7 +22,7 @@ import Base from '../../layouts/Base.astro';
   <main class="wrap page tool">
 
     <h1>Fair Copy</h1>
-    <p class="intro">A checker and formatter for JSON, MDX, T-SQL, and BigQuery. It all happens in your browser, and nothing you paste leaves this page.</p>
+    <p class="intro">A checker and formatter for JSON, MDX, Power Query M, T-SQL, and BigQuery. It all happens in your browser, and nothing you paste leaves this page.</p>
 
     <noscript>
       <p class="notice">Fair Copy runs in your browser and needs JavaScript.</p>
@@ -33,6 +33,7 @@ import Base from '../../layouts/Base.astro';
         <legend class="visually-hidden">Language</legend>
         <label><input type="radio" name="lang" value="json" checked> JSON</label>
         <label><input type="radio" name="lang" value="mdx"> MDX</label>
+        <label><input type="radio" name="lang" value="m"> Power Query</label>
         <label><input type="radio" name="lang" value="tsql"> T-SQL</label>
         <label><input type="radio" name="lang" value="bigquery"> BigQuery</label>
       </fieldset>
@@ -87,11 +88,13 @@ import Base from '../../layouts/Base.astro';
       <h2>What it checks</h2>
       <p><strong>JSON</strong> is checked strictly, as the standard (<a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>) defines it: strings in double quotes, and no comments or trailing commas. Your browser’s own JSON reader has to agree before Fair Copy calls it valid.</p>
       <p><strong>MDX</strong> here means Multidimensional Expressions, the query language of Analysis Services cubes. Fair Copy finds unclosed <code>[names]</code>, strings, and comments, and unmatched braces and parentheses. It also checks each query’s shape: a <code>SELECT</code> needs <code>FROM</code> and a cube, each axis needs <code>ON</code> and an axis, such as <code>COLUMNS</code> or <code>0</code>, and each <code>WITH MEMBER</code> or <code>SET</code> needs <code>AS</code>. In scripts, each <code>SCOPE</code> needs an <code>END SCOPE</code>. It doesn’t know your cube’s dimensions and measures, or every MDX function.</p>
+      <p><strong>Power Query M</strong> is read by Microsoft’s open-source M parser, the one behind the Power Query extension for Visual Studio Code. It doesn’t know your data sources, tables, or columns, and nothing is run.</p>
       <p><strong>T-SQL and BigQuery</strong> checking is limited too, because nothing that runs in a browser reads SQL exactly as SQL Server or BigQuery do. Fair Copy finds unclosed parentheses, strings, and comments, and some unfinished statements, such as a <code>CASE</code> with no <code>END</code>. It doesn’t know your tables or columns, or every rule of each language.</p>
 
       <h2>How it formats</h2>
       <p>JSON is indented with the spaces or tabs you choose, and nothing else changes: numbers too big for JavaScript, and keys that appear twice, come out exactly as you wrote them.</p>
       <p>MDX gets <code>WITH</code>, <code>SELECT</code>, <code>FROM</code>, and <code>WHERE</code> on their own lines, each axis and calculated member on a line of its own, and sets, tuples, and functions too long for a line split one item per line. Keywords, function names (including ones after a dot, like <code>.MEMBERS</code>), and flags like <code>BDESC</code> are capitalized, unless you choose As written or lowercase. Names in brackets are never changed. Scripts get one statement per line, indented inside each <code>SCOPE</code> … <code>END SCOPE</code>.</p>
+      <p>Power Query M is laid out by Microsoft’s formatter for M, with the indent you choose: each step of a <code>let</code> on its own line, and long expressions broken up. M is case-sensitive, so its case is never changed.</p>
       <p>SQL gets each clause on its own line, and keywords in the case you choose. Queries come out tidy. Procedural code, such as <code>BEGIN</code>…<code>END</code> blocks and <code>TRY</code>…<code>CATCH</code>, comes out less so.</p>
       <p>Before it replaces anything, Fair Copy reads the result back and compares it with what you wrote. If formatting would change more than the layout, it leaves your text alone. After formatting, Undo formatting puts your original back.</p>
 
@@ -99,7 +102,7 @@ import Base from '../../layouts/Base.astro';
       <p>Everything happens in your browser. The code for each language loads from this site the first time you choose it, and apart from that, the page makes no network requests: its content security policy stops it from contacting any other site. What you paste isn’t sent anywhere or stored. Your language and formatting settings live only in the page address after the # sign, which browsers never send to a server, so you can bookmark them. Our <a href="/privacy/#fair-copy">privacy policy</a> covers Fair Copy too.</p>
 
       <h2>Credits</h2>
-      <p>Fair Copy is built on open-source code: <a href="https://github.com/microsoft/node-jsonc-parser">jsonc-parser</a> by Microsoft for JSON, and <a href="https://github.com/sql-formatter-org/sql-formatter">SQL Formatter</a> for SQL. The MDX checking and formatting are Fair Copy’s own. The licenses of these packages, and of the packages they use, are in <a href="/fair-copy/licenses.txt">licenses.txt</a>. Fair Copy isn’t affiliated with either project.</p>
+      <p>Fair Copy is built on open-source code: <a href="https://github.com/microsoft/node-jsonc-parser">jsonc-parser</a> by Microsoft for JSON; Microsoft’s <a href="https://github.com/microsoft/powerquery-language-services">Power Query parser and formatter</a> for M; and <a href="https://github.com/sql-formatter-org/sql-formatter">SQL Formatter</a> for SQL. The MDX checking and formatting are Fair Copy’s own. The licenses of these packages, and of the packages they use, are in <a href="/fair-copy/licenses.txt">licenses.txt</a>. Fair Copy isn’t affiliated with Microsoft or with any of these projects.</p>
     </section>
   </main>
 </Base>

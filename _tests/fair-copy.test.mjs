@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as json from '../site/src/fair-copy/json.js';
 import * as mdx from '../site/src/fair-copy/mdx.js';
+import * as m from '../site/src/fair-copy/m.js';
 import * as sql from '../site/src/fair-copy/sql.js';
 import { PACKAGES, licensesText } from '../site/src/fair-copy/licenses.js';
 
@@ -208,6 +209,69 @@ test('MDX: formatting twice changes nothing more', () => {
 
 test('MDX: a query with a problem isn’t formatted', () => {
   const result = mdx.format('select {[a] on 0 from [c]');
+  assert.equal(result.text, undefined);
+  assert.equal(result.problems.length, 1);
+});
+
+/* Power Query M */
+
+const mFound = async (text) => found(await m.check(text));
+const QUERY = 'let Source = Sql.Database("server", "database"), Sales = Source{[Schema="dbo",Item="Sales"]}[Data], #"Big Sales" = Table.SelectRows(Sales, each [Amount] > 100 and [Region] <> "West") in #"Big Sales"';
+
+test('M: valid M has no problems', async () => {
+  assert.deepEqual(await mFound(QUERY), []);
+  assert.deepEqual(await mFound('[a = 1, b = {1, 2, 3}, c = (x) => x + 1]'), []);
+  assert.deepEqual(await mFound('let x = try 1 / 0 otherwise null, y = if x = null then "none" else Text.From(x) in y'), []);
+});
+
+test('M: parse errors come at the token where the parser stopped', async () => {
+  assert.deepEqual(await mFound('let x = 1\nx'), ['2:1 Expected either a comma or “in”.']);
+  assert.deepEqual(await mFound('let x = (1 + 2 in x'), ['1:16 Expected a closing parenthesis, but “in” was found instead.']);
+  assert.deepEqual(await mFound('let x = {1, 2 in x'), ['1:15 Expected either a comma or a closing brace.']);
+  assert.deepEqual(await mFound('if a then b'), ['1:12 Expected “else”, but the query ends here.']);
+  assert.deepEqual(await mFound('let x = "a" in'), ['1:15 Expected a value, but the query ends here.']);
+  assert.deepEqual(await mFound('let x = 1 + in x'), ['1:13 Expected a value, but found “in”.']);
+});
+
+test('M: commas with nothing after them are pointed out at the comma', async () => {
+  assert.deepEqual(await mFound('let x = 1, in x'), ['1:10 A comma can’t come right before “in”. Remove it, or add another step after it.']);
+  assert.deepEqual(await mFound('[a = 1, ]'), ['1:7 Nothing comes after this comma. Remove it, or add another item after it.']);
+});
+
+test('M: unclosed strings, quoted names, and comments', async () => {
+  assert.deepEqual(await mFound('let x = "unclosed in x'), ['1:9 This string never ends. It needs a closing ".']);
+  assert.deepEqual(await mFound('let\n  x = #"unclosed\nin x'), ['2:7 This quoted name never ends. It needs a closing ".']);
+  assert.deepEqual(await mFound('let x = /* open in x'), ['1:9 This comment never ends. It needs a closing */.']);
+});
+
+test('M: formatting puts each step on its own line, with the indent chosen', async () => {
+  const expected = (unit) => [
+    'let',
+    `${unit}Source = Sql.Database("server", "database"),`,
+    `${unit}Sales = Source{[Schema = "dbo", Item = "Sales"]}[Data],`,
+    `${unit}#"Big Sales" = Table.SelectRows(Sales, each [Amount] > 100 and [Region] <> "West")`,
+    'in',
+    `${unit}#"Big Sales"`,
+  ].join('\n');
+  assert.equal((await m.format(QUERY, { indent: 2 })).text, expected('  '));
+  assert.equal((await m.format(QUERY, { indent: 4 })).text, expected('    '));
+  assert.equal((await m.format(QUERY, { indent: 'tab' })).text, expected('\t'));
+});
+
+test('M: formatting keeps comments and case', async () => {
+  const { text } = await m.format('let /* first */ Source = #table({"A"}, {{1}}) // the table\nin Source', { indent: 2 });
+  assert.match(/** @type {string} */ (text), /\/\* first \*\//);
+  assert.match(/** @type {string} */ (text), /\/\/ the table/);
+  assert.match(/** @type {string} */ (text), /#table\(\{"A"\}, \{\{1\}\}\)/);
+});
+
+test('M: formatting twice changes nothing more', async () => {
+  const once = /** @type {string} */ ((await m.format(QUERY, { indent: 2 })).text);
+  assert.equal((await m.format(once, { indent: 2 })).text, once);
+});
+
+test('M: invalid M isn’t formatted', async () => {
+  const result = await m.format('let x = 1, in x', { indent: 2 });
   assert.equal(result.text, undefined);
   assert.equal(result.problems.length, 1);
 });

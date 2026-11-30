@@ -46,6 +46,10 @@
 .segmented label:hover { color: var(--accent); }
 .segmented label:has(input:checked) { background: var(--fg); color: var(--bg); }
 .segmented label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Five languages fit on two rows of a phone with less padding. */
+@media (max-width: 30rem) {
+  .languages label { padding: 0 12px; }
+}
 
 /* The text box. Lines don't wrap, so the line and column of a problem match what you see. */
 .editor { display: flex; flex-direction: column; gap: 16px; }

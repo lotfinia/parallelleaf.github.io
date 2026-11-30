@@ -7,6 +7,8 @@ import { dirname, join } from 'node:path';
 
 /** The packages that src/fair-copy/*.js imports. */
 export const PACKAGES = [
+  '@microsoft/powerquery-formatter',
+  '@microsoft/powerquery-parser',
   'jsonc-parser',
   'sql-formatter',
 ];
