@@ -1,8 +1,8 @@
 // Fails if any built page has an inline script, an inline style, or an event-handler attribute.
-// The site's security policy (public/_headers, and Fair Roll's own meta tag) allows scripts and styles from this
+// The site's security policy (public/_headers, and the tools' own meta tags) allows scripts and styles from this
 // site's files only, so anything inline would be blocked in the browser. Astro can inline small stylesheets,
-// which astro.config.mjs turns off; this proves it stayed off. It also checks that Fair Roll's page still carries
-// its stricter policy. Run after `npm run build`.
+// which astro.config.mjs turns off; this proves it stayed off. It also checks that Fair Roll's and Fair Copy's
+// pages still carry their stricter policies. Run after `npm run build`.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,10 +35,13 @@ for (const file of pages(dist)) {
   for (const m of html.matchAll(/<[a-z][^>]*\son[a-z]+="[^"]*"/gi)) problems.push(`${where}: event handler in ${m[0].slice(0, 80)}`);
 }
 
-const fairRoll = join(dist, 'fair-roll', 'index.html');
-if (!existsSync(fairRoll)) problems.push('fair-roll/index.html is missing');
-else if (!/<meta http-equiv="Content-Security-Policy" content="[^"]*connect-src 'none'/.test(readFileSync(fairRoll, 'utf8'))) {
-  problems.push("fair-roll/index.html: its security policy with connect-src 'none' is missing");
+// The tools keep their own, stricter policies: no network requests of their own (connect-src 'none').
+for (const tool of ['fair-roll', 'fair-copy']) {
+  const file = join(dist, tool, 'index.html');
+  if (!existsSync(file)) problems.push(`${tool}/index.html is missing`);
+  else if (!/<meta http-equiv="Content-Security-Policy" content="[^"]*connect-src 'none'/.test(readFileSync(file, 'utf8'))) {
+    problems.push(`${tool}/index.html: its security policy with connect-src 'none' is missing`);
+  }
 }
 
 if (problems.length) {
@@ -46,4 +49,4 @@ if (problems.length) {
   for (const p of problems) console.error(`  ${p}`);
   process.exit(1);
 }
-console.log(`No inline scripts, styles, or event handlers in ${count} pages, and Fair Roll keeps its own policy.`);
+console.log(`No inline scripts, styles, or event handlers in ${count} pages, and Fair Roll and Fair Copy keep their own policies.`);
