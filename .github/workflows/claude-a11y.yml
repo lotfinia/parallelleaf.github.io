@@ -1,0 +1,82 @@
+# Accessibility pass on pull requests that change what visitors see (Sonnet).
+# Runs only when UI files change. axe (npm run check:a11y) gives the machine-checkable WCAG 2.2 AA results;
+# Claude then reviews the diff for what axe can't judge and posts one comment. It never pushes or merges.
+name: Claude accessibility
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+    paths:
+      - "site/src/**"
+      - "site/public/**"
+      - "site/astro.config.mjs"
+      - "_tools/*.html"
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: claude-a11y-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  a11y:
+    if: >-
+      !github.event.pull_request.draft &&
+      github.actor != 'dependabot[bot]' &&
+      !startsWith(github.head_ref, 'claude/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: site/.node-version
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install and build
+        working-directory: site
+        run: |
+          npm ci
+          npm run build
+
+      # Kept going on failure so Claude can explain the violations; check.yml is what fails the PR.
+      - name: axe (WCAG 2.2 AA)
+        id: axe
+        working-directory: site
+        continue-on-error: true
+        run: npm run check:a11y 2>&1 | tee "$RUNNER_TEMP/axe.txt"
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            AXE OUTPUT: ${{ runner.temp }}/axe.txt
+
+            You are the accessibility reviewer for the Parallel Leaf site (Astro, site/src, Fair Roll in
+            site/public/fair-roll). The site is built in site/dist and the axe results are in the file above.
+
+            1. If axe found violations, explain each in plain words with the source file that causes it and the fix.
+            2. Review the changed .astro, .css, .ts and .js files (`gh pr diff`) against WCAG 2.2 AA for what axe can't judge:
+               whether alt text describes the image's purpose (or is empty for decoration), heading order and landmarks,
+               link and button text that makes sense out of context, visible focus and logical focus order,
+               keyboard access and no traps in any script, form labels, instructions and error messages
+               (and that errors are announced), target size of at least 24 by 24 px, reflow at 320 px,
+               text spacing, motion that respects prefers-reduced-motion, and colour contrast of new colours
+               against the colours in site/public/style.css.
+            3. Report only real issues, each with the WCAG success criterion, file and line, and the fix.
+
+            Post one top-level comment with `gh pr comment` headed "Accessibility review", and inline comments with
+            `mcp__github_inline_comment__create_inline_comment` (confirmed: true). If everything passes, say so in one line.
+          claude_args: |
+            --model sonnet
+            --max-turns 30
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"

@@ -1,0 +1,82 @@
+# Weekly deep QA, off-hours: Thursday 3:17 AM Atlantic (07:17 UTC). Opus.
+# Full checks, dependency audit, Lighthouse and axe against parallelleaf.com, and a read of the
+# whole codebase for drift. Findings go in one issue; clear fixes come as one pull request. Nothing merges.
+# Run it by hand from the Actions tab with "Run workflow".
+name: Claude weekly QA
+
+on:
+  schedule:
+    - cron: "17 7 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LIVE_URL: https://parallelleaf.com
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: site/.node-version
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        working-directory: site
+        run: npm ci
+
+      - name: Full checks
+        working-directory: site
+        continue-on-error: true
+        run: npm run check:all 2>&1 | tee "$RUNNER_TEMP/check-all.txt"
+
+      - name: Dependency audit
+        working-directory: site
+        continue-on-error: true
+        run: npm audit --omit=dev 2>&1 | tee "$RUNNER_TEMP/audit.txt"
+
+      - name: Lighthouse on the live site (home, web design, apps, Fair Roll)
+        continue-on-error: true
+        run: |
+          for path in / /web-design/ /apps/ /fair-roll/; do
+            name=$(echo "$path" | tr '/' '_')
+            npx --yes lighthouse@12 "$LIVE_URL$path" --quiet --chrome-flags="--headless=new --no-sandbox" \
+              --only-categories=accessibility,performance,best-practices,seo \
+              --output=json --output-path="$RUNNER_TEMP/lh$name.json" || true
+          done
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Weekly QA for the Parallel Leaf site. Results are in ${{ runner.temp }}:
+            check-all.txt (Astro, Worker, build, notes, links, axe), audit.txt (npm audit), lh_*.json (Lighthouse
+            on ${{ env.LIVE_URL }}). Read README.md and DEPLOYMENT.md first.
+
+            1. Triage every failure and every Lighthouse accessibility issue or score under 95. Run `npm test` in site/
+               too (Fair Roll's generator).
+            2. Read the codebase for what checks can't catch: dead code, docs that no longer match the code, TODOs that
+               are now done, pages missing from the sitemap, old addresses missing from _redirects, Fair Roll's
+               keyboard and screen reader behaviour.
+            3. Make the fixes that are clear, small and safe on one branch, `claude/weekly-qa-$(date +%F)`. Run
+               `npm run check:all` in site/ until it passes, push, and open one pull request with `gh pr create`,
+               with `lotfinia` as assignee and reviewer.
+            4. Open one issue titled "Weekly QA, <date>" listing everything else, most important first, each with
+               the evidence and a suggested fix, and a link to the PR. If an open "Weekly QA" issue exists, close it
+               with a link to the new one. If everything is clean, open no PR and write a one-line issue.
+            Never merge and never push to main.
+          claude_args: |
+            --model opus
+            --max-turns 80
+            --allowedTools "Edit,Write,Read,Glob,Grep,Bash(npm run:*),Bash(npm ci),Bash(npm test),Bash(npm audit:*),Bash(git:*),Bash(gh pr:*),Bash(gh issue:*),Bash(date:*),Bash(curl:*)"

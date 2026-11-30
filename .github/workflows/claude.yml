@@ -1,0 +1,56 @@
+# Ask Claude for a fix or a deeper look: mention @claude in a PR comment, review or issue (Opus).
+# Only the repository owner can trigger it. Claude pushes to a claude/ branch or to the PR's own branch
+# and opens a pull request; it never merges.
+name: Claude
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  issues:
+    types: [opened, assigned]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: read
+
+jobs:
+  claude:
+    if: >-
+      (github.event.comment.author_association == 'OWNER' && contains(github.event.comment.body, '@claude')) ||
+      (github.event.review.author_association == 'OWNER' && contains(github.event.review.body, '@claude')) ||
+      (github.event.issue.author_association == 'OWNER' && github.event_name == 'issues' &&
+        (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: site/.node-version
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        working-directory: site
+        run: npm ci
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          additional_permissions: |
+            actions: read
+          claude_args: |
+            --model opus
+            --max-turns 60
+            --allowedTools "Edit,Write,Read,Glob,Grep,Bash(npm run:*),Bash(npm ci),Bash(npm test),Bash(npx astro:*),Bash(git:*),Bash(gh pr:*),Bash(gh issue:*),Bash(gh run view:*)"
+            --append-system-prompt "This is the Parallel Leaf site (Astro in site/). Follow README.md. Before you push, run `npm run check:all` in site/ and fix what fails. Never merge a pull request and never push to main."

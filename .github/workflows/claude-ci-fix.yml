@@ -1,0 +1,71 @@
+# Watcher: when Check fails, Claude finds the cause and proposes a fix as a pull request (Sonnet).
+# A failure on a PR branch gets a fix PR into that branch; a failure on main gets a fix PR into main.
+# Claude's own branches are skipped, so a failing fix can't start a loop. Nothing merges without Bob.
+name: Claude CI fix
+
+on:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+  id-token: write
+
+concurrency:
+  group: claude-ci-fix-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  fix:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      !startsWith(github.event.workflow_run.head_branch, 'claude/') &&
+      !startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_branch }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: site/.node-version
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        working-directory: site
+        run: npm ci
+
+      - name: Save the failing log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run view ${{ github.event.workflow_run.id }} --log-failed > "$RUNNER_TEMP/failed.log" || true
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          additional_permissions: |
+            actions: read
+          prompt: |
+            The Check workflow failed on branch `${{ github.event.workflow_run.head_branch }}`
+            (run ${{ github.event.workflow_run.html_url }}). The failing steps' log is in ${{ runner.temp }}/failed.log.
+
+            1. Find the root cause. Reproduce it with the same npm script in site/.
+            2. If the fix is clear and small, make it on a new branch named
+               `claude/fix-check-${{ github.event.workflow_run.id }}`, run `npm run check:all` in site/ until it passes,
+               push, and open a pull request into `${{ github.event.workflow_run.head_branch }}` with `gh pr create`.
+               Say what failed, why, and what you changed. Add `lotfinia` as assignee and reviewer.
+            3. If the failure is flaky, external (Cloudflare, npm, network) or needs a decision, don't change code:
+               comment on the branch's open PR (if any) with the cause and what Bob should do.
+            Never merge and never push to main or to the failing branch directly.
+          claude_args: |
+            --model sonnet
+            --max-turns 50
+            --allowedTools "Edit,Write,Read,Glob,Grep,Bash(npm run:*),Bash(npm ci),Bash(npm test),Bash(git:*),Bash(gh pr:*),Bash(gh run view:*)"

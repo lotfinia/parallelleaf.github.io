@@ -1,0 +1,60 @@
+# Claude's code review on every pull request (Sonnet, routine).
+# It comments only. It never pushes, approves or merges. Check (check.yml) still does the deterministic checks.
+# Uses the Max plan through CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`).
+name: Claude review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Skip drafts, Dependabot and Claude's own fix branches (those get the normal Check).
+    if: >-
+      !github.event.pull_request.draft &&
+      github.actor != 'dependabot[bot]' &&
+      !startsWith(github.head_ref, 'claude/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          use_sticky_comment: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request to the Parallel Leaf site (parallelleaf.com: Astro 7 in site/, static files on
+            Cloudflare, Fair Roll's scripts in site/public/fair-roll/). The PR branch is checked out. Read README.md and
+            the parts of DEPLOYMENT.md the diff touches before judging it.
+
+            Look for, in order of importance:
+            1. Bugs: broken behaviour, wrong links or redirects (_redirects), Fair Roll generator errors (its tests are in _tests/).
+            2. Security and privacy: secrets in the diff, inline scripts or styles (the CSP in _headers forbids them),
+               third-party requests that would expose visitors' IP addresses (fonts are self-hosted on purpose).
+            3. Preview-only things leaking into production: "Needs Parallel Leaf" notes (Todo.astro) or the
+               scheme switch (public/schemes/).
+            4. Drift: README.md or DEPLOYMENT.md text that the change makes wrong.
+
+            Report only real problems you are confident about, each with the file and line and a concrete fix.
+            Skip style nits that the design system or Prettier would settle. If there's nothing worth fixing, say so in one line.
+            Post one top-level summary with `gh pr comment`, and inline comments with
+            `mcp__github_inline_comment__create_inline_comment` (confirmed: true) for specific lines.
+          claude_args: |
+            --model sonnet
+            --max-turns 30
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"
