@@ -4,11 +4,13 @@
 
 const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 
+// `partial`: Fair Copy can't fully check the language, so a clean check says "No problems found", not "Valid".
+// Those languages also have keywords whose case can be changed.
 const LANGUAGES = {
-  json: { name: 'JSON', sql: false },
-  mdx: { name: 'MDX', sql: false },
-  tsql: { name: 'T-SQL', sql: true },
-  bigquery: { name: 'BigQuery SQL', sql: true },
+  json: { name: 'JSON', partial: false },
+  mdx: { name: 'MDX', partial: true },
+  tsql: { name: 'T-SQL', partial: true },
+  bigquery: { name: 'BigQuery SQL', partial: true },
 };
 const DEFAULTS = Object.freeze({ lang: 'json', indent: '2', keywords: 'preserve' });
 const CHOICES = { lang: Object.keys(LANGUAGES), indent: ['2', '4', 'tab'], keywords: ['preserve', 'upper', 'lower'] };
@@ -60,12 +62,10 @@ function showSettings() {
   for (const radio of document.querySelectorAll('input[name="lang"]')) radio.checked = radio.value === settings.lang;
   $('indent').value = settings.indent;
   $('keywords').value = settings.keywords;
-  const { name, sql } = lang();
+  const { name, partial } = lang();
   $('code-label').textContent = `${name} to check or format`;
   code.placeholder = `Paste ${name} here`;
-  $('indent-field').hidden = settings.lang === 'mdx';
-  $('keywords-field').hidden = !sql;
-  $('mdx-style').hidden = settings.lang !== 'mdx';
+  $('keywords-field').hidden = !partial;
 }
 
 /* The worker */
@@ -206,7 +206,7 @@ function replaceText(text) {
 async function run(action, { quiet = false } = {}) {
   clearTimeout(recheckTimer);
   const text = code.value;
-  const { name, sql } = lang();
+  const { name, partial } = lang();
   const ticket = ++latest;
   if (!text.trim()) {
     if (quiet) hideReport();
@@ -243,7 +243,7 @@ async function run(action, { quiet = false } = {}) {
     showReport({ state: 'stopped', title: 'Not formatted', text: result.refused });
     announcement = `Not formatted. ${result.refused}`;
   } else if (action === 'check') {
-    const title = sql ? 'No problems found' : `Valid ${name}`;
+    const title = partial ? 'No problems found' : `Valid ${name}`;
     showReport({ state: 'ok', title, text: result.note });
     announcement = title;
   } else if (result.text === text) {

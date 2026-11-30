@@ -116,11 +116,11 @@ Fair Copy is the JSON, MDX, T-SQL, and BigQuery checker and formatter at https:/
 - `page.js`: page code. Settings (language, indent, and keyword case) live in the URL fragment. What's pasted is never stored or put in the URL.
 - `worker.js`: does the checking and formatting in a Web Worker, so long files don't freeze the page. Each language's code loads the first time it's chosen. A job that takes over 15 seconds is stopped.
 - `json.js`: strict JSON (RFC 8259) with [jsonc-parser](https://github.com/microsoft/node-jsonc-parser), with `JSON.parse` as a second opinion. Formatting changes whitespace only.
-- `mdx.js`: MDX 3 with GitHub Flavored Markdown and YAML front matter, read by micromark and the mdast utilities, as MDX itself does. Formatting writes the tree back out in one style, and only replaces the text if reading the result back gives the same tree.
+- `mdx.js`: MDX as in Multidimensional Expressions, the query language of Analysis Services cubes (not Markdown with JSX). No library reads it in the browser, so this is Fair Copy's own: a tokenizer that also finds unclosed names, strings, comments, braces, and parentheses; checks that each `SELECT` has `FROM` and a cube, each axis `ON` and an axis, and each `WITH MEMBER` or `SET` an `AS`; and a formatter in SQL Formatter's style. Formatting only replaces the text if the result has the same tokens, apart from keyword case when chosen.
 - `sql.js`: T-SQL and BigQuery, formatted by [SQL Formatter](https://github.com/sql-formatter-org/sql-formatter). Checking is limited, and the page says so: Fair Copy's own scan finds unclosed strings, quoted names, comments, and parentheses, and SQL Formatter reports what it can't follow. The same scan guards formatting: only spacing, and keyword case when chosen, may change.
 - `licenses.js`: the open-source licenses, built into `/fair-copy/licenses.txt`. Its `PACKAGES` must list every package Fair Copy's code imports; the tests fail if one is missing.
 
-Download sizes, gzipped, on November 30, 2026: the page's own code is 3 KB, JSON 5 KB, SQL 22 KB, and MDX 129 KB.
+Download sizes, gzipped, on November 30, 2026: the page's own code is 3 KB, JSON 5 KB, MDX 4 KB, and SQL 22 KB.
 
 ### Tests
 

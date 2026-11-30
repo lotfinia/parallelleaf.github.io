@@ -79,7 +79,6 @@ import Base from '../../layouts/Base.astro';
               </select>
             </span>
           </div>
-          <p class="hint" id="mdx-style" hidden>MDX is written in one style: <code>-</code> for lists, <code>*</code> for emphasis, <code>**</code> for bold, and <code>```</code> around code.</p>
         </fieldset>
       </form>
     </div>
@@ -87,12 +86,12 @@ import Base from '../../layouts/Base.astro';
     <section class="explainer">
       <h2>What it checks</h2>
       <p><strong>JSON</strong> is checked strictly, as the standard (<a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>) defines it: strings in double quotes, and no comments or trailing commas. Your browser’s own JSON reader has to agree before Fair Copy calls it valid.</p>
-      <p><strong>MDX</strong> is read by the same parser MDX 3 uses, with GitHub Flavored Markdown (tables, task lists, and strikethrough) and YAML front matter, as most MDX sites have. So what passes here parses in MDX 3. Your code is read, never run, so Fair Copy can’t tell whether your components exist.</p>
-      <p><strong>T-SQL and BigQuery</strong> checking is limited, because nothing that runs in a browser reads SQL exactly as SQL Server or BigQuery do. Fair Copy finds unclosed parentheses, strings, and comments, and some unfinished statements, such as a <code>CASE</code> with no <code>END</code>. It doesn’t know your tables or columns, or every rule of each language.</p>
+      <p><strong>MDX</strong> here means Multidimensional Expressions, the query language of Analysis Services cubes. Fair Copy finds unclosed <code>[names]</code>, strings, and comments, and unmatched braces and parentheses. It also checks each query’s shape: a <code>SELECT</code> needs <code>FROM</code> and a cube, each axis needs <code>ON</code> and an axis, such as <code>COLUMNS</code> or <code>0</code>, and each <code>WITH MEMBER</code> or <code>SET</code> needs <code>AS</code>. It doesn’t know your cube’s dimensions and measures, or every MDX function.</p>
+      <p><strong>T-SQL and BigQuery</strong> checking is limited too, because nothing that runs in a browser reads SQL exactly as SQL Server or BigQuery do. Fair Copy finds unclosed parentheses, strings, and comments, and some unfinished statements, such as a <code>CASE</code> with no <code>END</code>. It doesn’t know your tables or columns, or every rule of each language.</p>
 
       <h2>How it formats</h2>
       <p>JSON is indented with the spaces or tabs you choose, and nothing else changes: numbers too big for JavaScript, and keys that appear twice, come out exactly as you wrote them.</p>
-      <p>MDX is rewritten in one consistent style. Your front matter, imports, components, and expressions are kept as they are.</p>
+      <p>MDX gets <code>WITH</code>, <code>SELECT</code>, <code>FROM</code>, and <code>WHERE</code> on their own lines, each axis and calculated member on a line of its own, and sets, tuples, and functions too long for a line split one item per line. Keywords and function names take the case you choose. Names in brackets are never changed. Scripts with <code>SCOPE</code> and <code>CREATE</code> get one statement per line.</p>
       <p>SQL gets each clause on its own line, and keywords in the case you choose. Queries come out tidy. Procedural code, such as <code>BEGIN</code>…<code>END</code> blocks and <code>TRY</code>…<code>CATCH</code>, comes out less so.</p>
       <p>Before it replaces anything, Fair Copy reads the result back and compares it with what you wrote. If formatting would change more than the layout, it leaves your text alone. After formatting, Undo formatting puts your original back.</p>
 
@@ -100,7 +99,7 @@ import Base from '../../layouts/Base.astro';
       <p>Everything happens in your browser. The code for each language loads from this site the first time you choose it, and apart from that, the page makes no network requests: its content security policy stops it from contacting any other site. What you paste isn’t sent anywhere or stored. Your language and formatting settings live only in the page address after the # sign, which browsers never send to a server, so you can bookmark them. Our <a href="/privacy/#fair-copy">privacy policy</a> covers Fair Copy too.</p>
 
       <h2>Credits</h2>
-      <p>Fair Copy is built on open-source code: <a href="https://github.com/microsoft/node-jsonc-parser">jsonc-parser</a> by Microsoft for JSON; <a href="https://github.com/micromark/micromark">micromark</a> and <a href="https://github.com/syntax-tree/mdast-util-mdx">mdast</a> by Titus Wormer and the unified collective, with <a href="https://github.com/acornjs/acorn">Acorn</a>, for MDX; and <a href="https://github.com/sql-formatter-org/sql-formatter">SQL Formatter</a> for SQL. Their licenses, and those of the packages they use, are in <a href="/fair-copy/licenses.txt">licenses.txt</a>. Fair Copy isn’t affiliated with any of them.</p>
+      <p>Fair Copy is built on open-source code: <a href="https://github.com/microsoft/node-jsonc-parser">jsonc-parser</a> by Microsoft for JSON, and <a href="https://github.com/sql-formatter-org/sql-formatter">SQL Formatter</a> for SQL. The MDX checking and formatting are Fair Copy’s own. The licenses of these packages, and of the packages they use, are in <a href="/fair-copy/licenses.txt">licenses.txt</a>. Fair Copy isn’t affiliated with either project.</p>
     </section>
   </main>
 </Base>

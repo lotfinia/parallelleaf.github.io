@@ -63,64 +63,118 @@ test('JSON: invalid JSON isn’t formatted', () => {
   assert.equal(result.problems.length, 1);
 });
 
-/* MDX */
+/* MDX: Multidimensional Expressions, for Analysis Services cubes */
 
-const DOC = `---
-title: Hello
----
+const mdxFound = (text) => found(mdx.check(text));
+const mdxFormat = (text, options) => mdx.format(text, options).text;
 
-import { Chart } from '../components/Chart.jsx'
-export const meta = { draft: true }
-
-# Hello {meta.draft ? 'draft' : 'live'}
-
-Some __strong__ text, ~~gone~~, and a bare link https://example.com/docs.
-
-* one
-* two
-
-- [x] done
-
-| a | b |
-|---|---|
-| 1 | 2 |
-
-<Chart data={[1, 2, 3]} title="Sales">
-  Some **children**
-</Chart>
-`;
-
-test('MDX: a document with front matter, imports, JSX, expressions, and GFM has no problems', () => {
-  assert.deepEqual(found(mdx.check(DOC)), []);
+test('MDX: valid queries have no problems, with a note on what was checked', () => {
+  const result = mdx.check('SELECT {[Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Date].[Calendar Year].MEMBERS ON ROWS FROM [Adventure Works] WHERE ([Geography].[Country].&[United States])');
+  assert.deepEqual(found(result), []);
+  assert.equal(result.note, mdx.NOTE);
+  assert.deepEqual(mdxFound('select [measures].[sls] on 0 from [SD]'), []);
+  assert.deepEqual(mdxFound('SELECT FROM [Sales]'), []);
+  assert.deepEqual(mdxFound('SELECT [a] ON AXIS(0) FROM [c]'), []);
+  assert.deepEqual(mdxFound('WITH MEMBER [Measures].[M] AS [Measures].[A] + 1, FORMAT_STRING = "0.0" SET [S] AS {[x], [y]} SELECT [Measures].[M] ON 0, [S] ON 1 FROM [c]'), []);
+  assert.deepEqual(mdxFound('SELECT [a] ON 0 FROM (SELECT {[Date].[Year].&[2024]} ON 0 FROM [Sales])'), []);
+  assert.deepEqual(mdxFound("SELECT [odd]]name] ON 0 FROM [c] WHERE [x].&['it''s']"), []);
+  assert.deepEqual(mdxFound('SCOPE([Measures].[R]); THIS = 1; END SCOPE;'), []);
 });
 
-test('MDX: parse errors come with the line and column', () => {
-  assert.deepEqual(found(mdx.check('Hello {unclosed')),
-    ['1:16 Unexpected end of file in expression, expected a corresponding closing brace for `{`.']);
-  assert.match(found(mdx.check('<!-- an HTML comment -->'))[0], /^1:2 .*to create a comment in MDX, use `\{\/\* text \*\/\}`/);
-  assert.deepEqual(found(mdx.check('import x from')), ['1:14 This import or export doesn’t parse: unexpected token.']);
-  assert.deepEqual(found(mdx.check('{1 +}')), ['1:5 This JavaScript expression doesn’t parse: unexpected token.']);
-  assert.match(found(mdx.check('a\n\n<div>\n\n*x*\n\n</span>'))[0], /^7:1 Unexpected closing tag `<\/span>`/);
+test('MDX: unclosed and unmatched pieces are pointed out', () => {
+  assert.deepEqual(mdxFound('select {[a], [b] on 0 from [c]'), ['1:8 This brace is never closed.']);
+  assert.deepEqual(mdxFound('select ([a]} on 0 from [c]'), ['1:12 This brace closes the parenthesis opened at line 1, column 8. It closes with ).']);
+  assert.deepEqual(mdxFound('select [a]) on 0 from [c]'), ['1:11 This closing parenthesis has no opening one.']);
+  assert.deepEqual(mdxFound('select "open on 0 from [c]'), ['1:8 This string never ends. It needs a closing ".']);
+  assert.deepEqual(mdxFound('select /* x on 0 from [c]'), ['1:8 This comment never ends. It needs a closing */.']);
+  assert.deepEqual(mdxFound('select [a] on 0 from [c'), ['1:22 This bracketed name never ends. It needs a closing ].']);
 });
 
-test('MDX: formatting writes one style, and keeps front matter, JSX, and bare links', () => {
-  const { text, problems } = mdx.format(DOC);
-  assert.deepEqual(problems, []);
-  assert.match(text, /^---\ntitle: Hello\n---\n/);
-  assert.match(text, /^- one\n- two$/m);
-  assert.match(text, /Some \*\*strong\*\* text/);
-  assert.match(text, /a bare link https:\/\/example\.com\/docs\./);
-  assert.match(text, /^<Chart data=\{\[1, 2, 3\]\} title="Sales">$/m);
-  assert.match(text, /^\| a \| b \|$/m);
+test('MDX: a name missing its ] is caught where it starts', () => {
+  assert.deepEqual(mdxFound('select [a on 0 from [c]'), ['1:8 This name runs on past the [ at line 1, column 21. Is a ] missing before it?']);
+  assert.deepEqual(mdxFound('select [a on 0\nfrom [c]'), ['1:8 This name runs on to the next line. Is a ] missing at the end of line 1?']);
+});
+
+test('MDX: a query’s shape is checked', () => {
+  assert.deepEqual(mdxFound('select [a] on 0'), ['1:1 This SELECT has no FROM. A query needs FROM and a cube, such as FROM [Sales].']);
+  assert.deepEqual(mdxFound('select [a] on 0 from'), ['1:21 Expected a cube after FROM, such as [Sales].']);
+  assert.deepEqual(mdxFound('select [a] on 0 from [c] where'), ['1:31 Expected a slicer after WHERE, such as ([Date].[Calendar Year].&[2024]).']);
+  assert.deepEqual(mdxFound('select [a] from [c]'), ['1:11 Expected ON and an axis after this set, such as ON COLUMNS or ON 0.']);
+  assert.deepEqual(mdxFound('select [a] on from [c]'), ['1:14 Expected an axis after ON, such as COLUMNS, ROWS, or 0.']);
+  assert.match(mdxFound('select [a] on bananas from [c]')[0], /^1:15 This isn’t an axis/);
+  assert.deepEqual(mdxFound('select [a] on 0, from [c]'), ['1:16 Nothing comes after this comma. Remove it, or add an axis.']);
+  assert.deepEqual(mdxFound('with member [Measures].[x] [Measures].[a] + 1 select [Measures].[x] on 0 from [c]'), ['1:6 Expected AS after this member’s name, then its formula.']);
+  assert.deepEqual(mdxFound('with select [a] on 0 from [c]'), ['1:1 Expected MEMBER or SET after WITH.']);
+  assert.deepEqual(mdxFound('select [a] on 0 from (select [b] from [c])'), ['1:33 Expected ON and an axis after this set, such as ON COLUMNS or ON 0.']);
+});
+
+test('MDX: words in member paths, like .Members, are names, not keywords', () => {
+  assert.deepEqual(mdxFound('select [Date].Members on 0, [x].[Set].On on 1 from [c]'), []);
+});
+
+test('MDX: formatting puts clauses, axes, and calculated members on their own lines', () => {
+  assert.equal(mdxFormat('select [measures].[sls] on 0 from [SD]'), 'select\n  [measures].[sls] on 0\nfrom\n  [SD]');
+  assert.equal(
+    mdxFormat('with member [Measures].[Margin] as [Measures].[Sales] - [Measures].[Cost], format_string = "Percent" select {[Measures].[Sales], [Measures].[Margin]} on columns, non empty [Date].[Year].members on rows from [Adventure Works] where ([Geography].[Country].&[US])', { keywords: 'upper' }),
+    [
+      'WITH',
+      '  MEMBER [Measures].[Margin] AS [Measures].[Sales] - [Measures].[Cost],',
+      '    FORMAT_STRING = "Percent"',
+      'SELECT',
+      '  {[Measures].[Sales], [Measures].[Margin]} ON COLUMNS,',
+      '  NON EMPTY [Date].[Year].members ON ROWS',
+      'FROM',
+      '  [Adventure Works]',
+      'WHERE',
+      '  ([Geography].[Country].&[US])',
+    ].join('\n'),
+  );
+});
+
+test('MDX: long sets and calls split one item per line, and subselects are indented', () => {
+  assert.equal(
+    mdxFormat('select non empty crossjoin([Date].[Calendar Year].[Calendar Year].members, [Product].[Category].members) on 1 from (select {[Date].[Year].&[2023], [Date].[Year].&[2024]} on 0 from [Sales])', { indent: 4, keywords: 'upper' }),
+    [
+      'SELECT',
+      '    NON EMPTY CROSSJOIN(',
+      '        [Date].[Calendar Year].[Calendar Year].members,',
+      '        [Product].[Category].members',
+      '    ) ON 1',
+      'FROM',
+      '    (',
+      '        SELECT',
+      '            {[Date].[Year].&[2023], [Date].[Year].&[2024]} ON 0',
+      '        FROM',
+      '            [Sales]',
+      '    )',
+    ].join('\n'),
+  );
+});
+
+test('MDX: comments stay where they were, and names and strings never change', () => {
+  assert.equal(
+    mdxFormat('-- top ten\nselect [Measures].[Sales] on 0, -- the measure\nhead([Customer].[Customer].members, 10) on 1 from [Sales]', { keywords: 'upper' }),
+    '-- top ten\nSELECT\n  [Measures].[Sales] ON 0, -- the measure\n  HEAD([Customer].[Customer].members, 10) ON 1\nFROM\n  [Sales]',
+  );
+  assert.equal(mdxFormat("select [select] on 0 from [c] where [x].&['from']", { keywords: 'lower' }), "select\n  [select] on 0\nfrom\n  [c]\nwhere\n  [x].&['from']");
+});
+
+test('MDX: signs, ranges, and keys are spaced as MDX is written', () => {
+  assert.equal(mdxFormat('select {[Date].[2020] : [Date].[2023]} on 0 from [c] where [Measures].[x] * - 1'),
+    'select\n  {[Date].[2020]:[Date].[2023]} on 0\nfrom\n  [c]\nwhere\n  [Measures].[x] * -1');
+});
+
+test('MDX: script statements get a line each', () => {
+  assert.equal(mdxFormat('scope([Measures].[R]); this = 1; end scope;', { keywords: 'upper' }), 'SCOPE([Measures].[R]);\n\nTHIS = 1;\n\nEND SCOPE;');
 });
 
 test('MDX: formatting twice changes nothing more', () => {
-  const once = mdx.format(DOC).text;
-  assert.equal(mdx.format(/** @type {string} */ (once)).text, once);
+  const once = mdxFormat('with set [S] as topcount([Product].[Product].members, 10, [Measures].[Sales]) select [S] on 0 from [c]');
+  assert.equal(mdxFormat(/** @type {string} */ (once)), once);
 });
 
-test('MDX: invalid MDX isn’t formatted', () => {
-  const result = mdx.format('Hello {unclosed');
+test('MDX: a query with a problem isn’t formatted', () => {
+  const result = mdx.format('select {[a] on 0 from [c]');
   assert.equal(result.text, undefined);
   assert.equal(result.problems.length, 1);
 });

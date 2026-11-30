@@ -1,6 +1,5 @@
 // @ts-check
 import { rmSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
@@ -32,13 +31,6 @@ export default defineConfig({
   vite: {
     // Fair Copy's worker loads each language's code only when it's needed, which needs a module worker.
     worker: { format: 'es' },
-    resolve: {
-      alias: {
-        // MDX's entity decoding has a browser build that needs a page's document, which a worker doesn't have.
-        // Its plain build works anywhere. (Vite doesn't use the package's own "worker" export for web workers.)
-        'decode-named-character-reference': fileURLToPath(new URL('./node_modules/decode-named-character-reference/index.js', import.meta.url)),
-      },
-    },
   },
   // The 404 page isn't a real address, so it stays out of the sitemap.
   integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') }), previewOnly],

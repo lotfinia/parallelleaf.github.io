@@ -8,14 +8,6 @@ import { dirname, join } from 'node:path';
 /** The packages that src/fair-copy/*.js imports. */
 export const PACKAGES = [
   'jsonc-parser',
-  'mdast-util-from-markdown',
-  'mdast-util-frontmatter',
-  'mdast-util-gfm',
-  'mdast-util-mdx',
-  'mdast-util-to-markdown',
-  'micromark-extension-frontmatter',
-  'micromark-extension-gfm',
-  'micromark-extension-mdxjs',
   'sql-formatter',
 ];
 
