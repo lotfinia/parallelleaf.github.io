@@ -1,0 +1,16 @@
+SELECT [Measures].[Internet Sales Amount] ON 0,
+//Returns the distinct combinations of Customer and Date for all purchases
+//of Bike Racks or Bike Stands
+EXTRACT(
+NONEMPTY(
+[Customer].[Customer].[Customer].MEMBERS
+*
+[Date].[Date].[Date].MEMBERS
+*
+{[Product].[Product Categories].[Subcategory].&[26],[Product].[Product Categories].[Subcategory].&[27]}
+*
+{[Measures].[Internet Sales Amount]}
+)
+,  [Customer].[Customer], [Date].[Date])
+ON 1
+FROM [Adventure Works]

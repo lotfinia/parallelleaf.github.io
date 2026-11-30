@@ -21,7 +21,11 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
-    "astro": "^7.4.13"
+    "@microsoft/powerquery-formatter": "^6.0.0",
+    "@microsoft/powerquery-parser": "^6.0.0",
+    "astro": "^7.4.13",
+    "jsonc-parser": "^3.3.1",
+    "sql-formatter": "^15.10.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

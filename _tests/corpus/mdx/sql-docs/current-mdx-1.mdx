@@ -1,0 +1,12 @@
+WITH
+//Creates a set of tuples consisting of all Calendar Years crossjoined with
+//all Product Categories
+SET MyTuples AS CROSSJOIN(
+[Date].[Calendar Year].[Calendar Year].MEMBERS,
+[Product].[Category].[Category].MEMBERS)
+//Iterates through each tuple in the set and returns the name of the Calendar
+//Year in each tuple
+MEMBER MEASURES.CURRENTDEMO AS
+GENERATE(MyTuples, MyTuples.CURRENT.ITEM(0).NAME, ", ")
+SELECT MEASURES.CURRENTDEMO ON 0
+FROM [Adventure Works]

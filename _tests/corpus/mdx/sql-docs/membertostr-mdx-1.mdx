@@ -1,0 +1,4 @@
+WITH MEMBER Measures.x AS MemberToStr
+([Geography].[Geography].[Country].[United States])
+SELECT Measures.x ON 0
+FROM [Adventure Works]

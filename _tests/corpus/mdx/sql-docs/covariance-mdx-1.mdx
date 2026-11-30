@@ -1,0 +1,6 @@
+WITH
+MEMBER [Measures].[CovarianceDemo] AS
+COVARIANCE([Date].[Date].[Date].Members, [Measures].[Internet Sales Amount], [Measures].[Internet Order Count])
+SELECT {[Measures].[CovarianceDemo]} ON 0
+FROM
+[Adventure Works]

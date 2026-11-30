@@ -1,0 +1,8 @@
+WITH MEMBER Measures.x AS
+   StdevP
+   ( { [Date].[Calendar].[Month].[January 2003],
+       [Date].[Calendar].[Month].[February 2003],
+       [Date].[Calendar].[Month].[March 2003]},
+    [Measures].[Internet Order Quantity])
+SELECT Measures.x ON 0
+FROM [Adventure Works]

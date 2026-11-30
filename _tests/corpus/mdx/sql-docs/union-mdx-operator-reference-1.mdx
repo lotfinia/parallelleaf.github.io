@@ -1,0 +1,9 @@
+-- This member returns the gross profit margin for each year for North American countries.
+SELECT
+    [Date].[Calendar].[Calendar Year].Members ON 0,
+    {[Sales Territory].[Sales Territory].[Country].[United States]} +
+     {[Sales Territory].[Sales Territory].[Country].[Canada]} ON 1
+FROM
+    [Adventure Works]
+WHERE
+    ([Measures].[Gross Profit Margin])

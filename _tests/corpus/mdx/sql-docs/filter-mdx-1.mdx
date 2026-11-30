@@ -1,0 +1,7 @@
+SELECT [Measures].[Internet Sales Amount] ON 0,
+FILTER(
+[Date].[Date].[Date].MEMBERS
+,  [Measures].[Internet Sales Amount]>10000)
+ON 1
+FROM
+[Adventure Works]

@@ -1,0 +1,8 @@
+WITH MEMBER MEASURES.X AS
+IIF(
+[Measures].[Internet Sales Amount]=0
+, NULL
+, (1/[Measures].[Internet Sales Amount]) HINT EAGER)
+SELECT {[Measures].x} ON 0,
+[Customer].[Customer Geography].[Country].MEMBERS ON 1
+FROM [Adventure Works]

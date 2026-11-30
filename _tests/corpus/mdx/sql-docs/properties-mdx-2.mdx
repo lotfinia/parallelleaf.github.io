@@ -1,0 +1,13 @@
+WITH
+MEMBER Measures.MemberKey AS
+   [Customer].[Customer Geography].[State-Province].&[QLD]&[AU].Properties('Key')
+MEMBER Measures.MemberKey0 AS
+   [Customer].[Customer Geography].[State-Province].&[QLD]&[AU].Properties('Key0')
+MEMBER Measures.MemberKey1 AS
+   [Customer].[Customer Geography].[State-Province].&[QLD]&[AU].Properties('Key1')
+
+SELECT {Measures.MemberKey
+   , Measures.MemberKey0
+   , Measures.MemberKey1
+   }  ON 0
+FROM [Adventure Works]

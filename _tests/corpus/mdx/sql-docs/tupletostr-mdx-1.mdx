@@ -1,0 +1,8 @@
+WITH MEMBER Measures.x AS TupleToStr
+   (
+      ([Date].[Calendar Year].&[2001]
+         , [Geography].[Geography].[Country].&[United States]
+      )
+   )
+SELECT Measures.x ON 0
+FROM [Adventure Works]

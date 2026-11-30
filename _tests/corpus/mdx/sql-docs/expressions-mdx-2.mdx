@@ -1,0 +1,8 @@
+WITH
+   MEMBER [Measures].[Special Discount] AS
+   [Measures].[Discount Amount] * 1.5
+SELECT
+   [Measures].[Special Discount] on COLUMNS,
+   NON EMPTY [Product].[Product].MEMBERS  ON Rows
+FROM [Adventure Works]
+WHERE [Product].[Category].[Bikes]

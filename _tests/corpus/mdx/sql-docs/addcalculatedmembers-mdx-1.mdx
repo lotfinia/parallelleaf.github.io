@@ -1,0 +1,7 @@
+-- This query returns the calculated members for the cube
+-- by retrieving all members, and then excluding non-calculated members.
+SELECT
+   AddCalculatedMembers(
+      {[Measures].Members}
+      )-[Measures].Members ON COLUMNS
+FROM [Adventure Works]

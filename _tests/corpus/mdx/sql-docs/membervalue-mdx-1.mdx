@@ -1,0 +1,6 @@
+WITH MEMBER Measures.ValueColumn as [Date].[Calendar].[July 1, 2001].MemberValue
+MEMBER Measures.KeyColumn as [Date].[Calendar].[July 1, 2001].Member_Key
+MEMBER Measures.NameColumn as [Date].[Calendar].[July 1, 2001].Member_Name
+
+SELECT {Measures.ValueColumn, Measures.KeyColumn, Measures.NameColumn}  ON 0
+from [Adventure Works]

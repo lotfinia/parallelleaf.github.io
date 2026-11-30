@@ -1,0 +1,12 @@
+-- This member creates a negative version of the
+-- Reseller Freight Cost.
+WITH MEMBER
+   Measures.[Resell Cost as Negative]
+   AS -Measures.[Reseller Freight Cost]
+SELECT
+   [Date].[Calendar Month of Year].Children ON COLUMNS,
+   [Product].[Product Categories].Children ON ROWS
+FROM
+    [Adventure Works]
+WHERE
+    {[Measures].[Resell Cost as Negative]}

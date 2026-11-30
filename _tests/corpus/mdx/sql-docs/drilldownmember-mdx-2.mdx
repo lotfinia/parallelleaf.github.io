@@ -1,0 +1,7 @@
+SELECT DrilldownMember
+   ( [Geography].[Geography].Children,
+      {[Geography].[Geography].[Country].[Australia],
+        [Geography].[Geography].[State-Province].[New South Wales]}
+   ,RECURSIVE)
+   ON 0
+   FROM [Adventure Works]

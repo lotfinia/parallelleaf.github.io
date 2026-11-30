@@ -1,0 +1,18 @@
+WITH MEMBER Measures.x AS [Measures].[Internet Sales Amount] /
+   (
+   [Measures].[Internet Sales Amount],
+      Ancestor
+         (
+         [Customer].[Customer Geography].CurrentMember,
+            [Customer].[Customer Geography].[Country]
+         )
+   ), FORMAT_STRING = '0%'
+SELECT {[Measures].[Internet Sales Amount], Measures.x} ON 0,
+{
+   Descendants
+      (
+        [Customer].[Customer Geography].[Country].&[Australia],
+           [Customer].[Customer Geography].[State-Province], SELF
+      )
+} ON 1
+FROM [Adventure Works]

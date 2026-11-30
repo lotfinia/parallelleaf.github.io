@@ -1,0 +1,5 @@
+WITH MEMBER MEASURES.ISEMPTYDEMO AS
+IsEmpty([Measures].[Internet Sales Amount])
+SELECT {[Measures].[Internet Sales Amount],MEASURES.ISEMPTYDEMO} ON 0,
+[Date].[Fiscal].MEMBERS ON 1
+FROM [Adventure Works]

@@ -1,0 +1,10 @@
+SELECT
+   Measures.[Reseller Order Count] ON COLUMNS,
+   Order(
+      Ascendants(
+         [Sales Territory].[Northwest]
+      ),
+      DESC
+   ) ON ROWS
+FROM
+   [Adventure Works]

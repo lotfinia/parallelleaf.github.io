@@ -1,0 +1,10 @@
+SELECT Subset
+  (
+    Order
+      (
+        [Product].[Product Categories].[SubCategory].members,
+        [Measures].[Reseller Gross Profit],
+        BDESC
+      ), 0, 5
+  ) ON 0
+FROM [Adventure Works]

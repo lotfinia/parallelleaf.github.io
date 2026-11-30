@@ -1,0 +1,25 @@
+Scope
+ (
+    [Date].[Fiscal Year].&[2005],
+    [Date].[Fiscal].[Fiscal Quarter].Members,
+    [Measures].[Sales Amount Quota]
+ ) ;
+
+   This = ParallelPeriod
+          (
+             [Date].[Fiscal].[Fiscal Year], 1,
+             [Date].[Fiscal].CurrentMember
+          ) * 1.35 ;
+
+/*-- Allocate equally to months in FY 2002 -----------------------------*/
+
+  Scope
+  (
+     [Date].[Fiscal Year].&[2002],
+     [Date].[Fiscal].[Month].Members
+  ) ;
+
+    This = [Date].[Fiscal].CurrentMember.Parent / 3 ;
+
+  End Scope ;
+End Scope ;

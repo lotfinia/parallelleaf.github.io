@@ -1,0 +1,13 @@
+DRILLTHROUGH
+SELECT
+   ([Date].[Calendar].[Month].[July 2007])
+ON 0
+FROM [Adventure Works]
+WHERE [Geography].[Country].[Australia]
+RETURN
+  [$Date].[Date]
+  ,KEY([$Product].[Model Name])
+  ,NAME([$Employee].[Employee])
+  ,[Reseller Sales].[Reseller Sales Amount]
+  ,[Reseller Sales].[Reseller Tax Amount]
+  ,[Reseller Sales].[Reseller Standard Product Cost]

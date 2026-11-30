@@ -1,0 +1,12 @@
+WITH SET MYROWS AS FILTER
+(NONEMPTY
+([Customer].[Customer Geography].[Customer].MEMBERS
+* [Date].[Date].[Date].MEMBERS
+, [Measures].[Internet Sales Amount]
+) AS MYSET
+, NOT(MYSET.CURRENT.ITEM(0)
+IS MYSET.ITEM(RANK(MYSET.CURRENT, MYSET)).ITEM(0))
+)
+SELECT [Measures].[Internet Sales Amount] ON 0,
+MYROWS ON 1
+FROM [Adventure Works]

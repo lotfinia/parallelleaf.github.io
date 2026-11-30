@@ -1,0 +1,18 @@
+-- This member returns the increase or decrease
+-- in gross profit margin over a month.
+WITH MEMBER [Measures].[GPM Delta] AS
+ (
+(Measures.[Gross Profit Margin]) -
+([Date].[Calendar].CurrentMember.PrevMember,
+Measures.[Gross Profit Margin])
+  ), FORMAT_STRING = 'Percent'
+
+SELECT
+DESCENDANTS(
+[Date].[Calendar].[Calendar Year].&[2002],
+[Date].[Calendar].[Month]) ON 0,
+[Product].[Category].[Category].Members ON 1
+FROM
+[Adventure Works]
+WHERE
+([Measures].[GPM Delta])

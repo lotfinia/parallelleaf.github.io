@@ -1,0 +1,9 @@
+SELECT
+[Product].[Product Categories].Bikes ON 0,
+BottomSum
+({[Geography].[Geography].[City].Members}
+, 50000
+, ([Measures].[Reseller Sales Amount],[Product].[Product Categories].Bikes)
+) ON 1
+FROM [Adventure Works]
+WHERE([Measures].[Reseller Sales Amount],[Date].[Fiscal].[Fiscal Year].[FY 2003])

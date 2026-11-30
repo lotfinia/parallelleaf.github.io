@@ -1,0 +1,9 @@
+SELECT
+Measures.[Internet Sales Amount]
+ON 0,
+//Only the dates in Calendar Years 2003 and 2004 will be returned here
+Crossjoin(
+{[Date].[Calendar Year].&[2003], [Date].[Calendar Year].&[2004]},
+[Date].[Date].[Date].Members)
+ON 1
+FROM [Adventure Works]

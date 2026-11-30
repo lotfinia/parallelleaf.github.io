@@ -1,0 +1,14 @@
+WITH SET [NW Region] AS
+{[Geography].[State-Province].[Washington]
+, [Geography].[State-Province].[Oregon]
+, [Geography].[State-Province].[Idaho]}
+MEMBER [Geography].[Geography].[NW Region Avg] AS
+AVG ([NW Region]
+--Uncomment the line below to get an average by Reseller Gross Profit Margin
+--otherwise the average will be by whatever the default measure is in the cube,
+--or whatever measure is specified in the query
+--, [Measures].[Reseller Gross Profit Margin]
+)
+SELECT [Date].[Calendar Year].[Calendar Year].Members ON 0
+FROM [Adventure Works]
+WHERE ([Geography].[Geography].[NW Region Avg])

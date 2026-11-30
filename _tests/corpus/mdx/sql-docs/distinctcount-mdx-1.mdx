@@ -1,0 +1,10 @@
+WITH SET MySet AS
+ {[Customer].[Customer Geography].[Country].&[Australia],[Customer].[Customer Geography].[Country].&[Australia],
+ [Customer].[Customer Geography].[Country].&[Canada],[Customer].[Customer Geography].[Country].&[France],
+ [Customer].[Customer Geography].[Country].&[United Kingdom],[Customer].[Customer Geography].[Country].&[United Kingdom]}
+ *
+ {([Date].[Calendar].[Date].&[20010701],[Measures].[Internet Sales Amount] )}
+ MEMBER MEASURES.SETDISTINCTCOUNT AS
+ DISTINCTCOUNT(MySet)
+ SELECT {MEASURES.SETDISTINCTCOUNT} ON 0
+ FROM [Adventure Works]

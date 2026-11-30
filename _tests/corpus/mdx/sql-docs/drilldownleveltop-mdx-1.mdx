@@ -1,0 +1,6 @@
+SELECT DrilldownLevelTop
+   ([Product].[Product Categories].children,
+   3,
+   [Product].[Product Categories].[Category])
+   ON 0
+   FROM [Adventure Works]

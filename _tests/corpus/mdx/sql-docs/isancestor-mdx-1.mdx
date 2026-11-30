@@ -1,0 +1,5 @@
+WITH MEMBER MEASURES.ISANCESTORDEMO AS
+IsAncestor([Date].[Fiscal].CurrentMember, [Date].[Fiscal].[Month].&[2003]&[1])
+SELECT MEASURES.ISANCESTORDEMO ON 0,
+[Date].[Fiscal].MEMBERS ON 1
+FROM [Adventure Works]

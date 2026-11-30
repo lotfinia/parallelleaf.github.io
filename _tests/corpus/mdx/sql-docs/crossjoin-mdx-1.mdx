@@ -1,0 +1,10 @@
+SELECT
+[Customer].[Country].Members *
+[Customer].[State-Province].Members
+ON 0,
+Crossjoin(
+[Date].[Calendar Year].Members,
+[Product].[Category].[Category].Members)
+ON 1
+FROM [Adventure Works]
+WHERE Measures.[Internet Sales Amount]

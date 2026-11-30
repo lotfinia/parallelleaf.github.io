@@ -1,0 +1,7 @@
+SELECT CROSSJOIN
+   (
+      {[Customer].[Country].[United States]},
+       [Customer].[State-Province].Members
+   ) ON 0
+FROM [Adventure Works]
+WHERE Measures.[Internet Sales Amount]

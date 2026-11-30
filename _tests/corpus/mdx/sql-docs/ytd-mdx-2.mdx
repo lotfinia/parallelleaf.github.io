@@ -1,0 +1,5 @@
+WITH MEMBER MEASURES.YTDDEMO AS
+AGGREGATE(YTD(), [Measures].[Internet Sales Amount])
+SELECT {[Measures].[Internet Sales Amount], MEASURES.YTDDEMO} ON 0,
+[Date].[Calendar].MEMBERS ON 1
+FROM [Adventure Works]

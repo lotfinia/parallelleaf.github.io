@@ -1,0 +1,9 @@
+WITH MEMBER Measures.NorthAmerica AS SUM
+      (
+         {[Geography].[Country].&[Canada]
+            , [Geography].[Country].&[United States]}
+       ,[Measures].[Reseller Sales Amount]
+      )
+SELECT {[Measures].[NorthAmerica]} ON 0,
+[Product].[Category].members ON 1
+FROM [Adventure Works]

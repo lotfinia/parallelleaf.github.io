@@ -1,0 +1,13 @@
+WITH
+SET OrderedCities AS Order
+   ([Geography].[City].[City].members
+   , [Measures].[Reseller Sales Amount], BDESC
+   )
+MEMBER [Measures].[City Rank] AS Rank
+   ([Geography].[City].CurrentMember, OrderedCities)
+SELECT {[Measures].[City Rank],[Measures].[Reseller Sales Amount]}  ON 0
+,Order
+   ([Geography].[City].[City].MEMBERS
+   ,[City Rank], ASC)
+    ON 1
+FROM [Adventure Works]

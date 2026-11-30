@@ -1,0 +1,9 @@
+select Measures.allmembers on 0
+from (
+Select { [Measures].[Reseller Sales Amount]
+, [Measures].[Reseller Total Product Cost]
+, [Measures].[Reseller Gross Profit]
+, [Measures].[Reseller Gross Profit Margin]
+} on 0
+from [Adventure Works]
+)

@@ -1,0 +1,9 @@
+With
+//Returns TRUE if the currentmember is Bikes
+Member [Measures].[IsBikes?] AS
+[Product].[Category].CurrentMember IS [Product].[Category].&[1]
+SELECT
+{[Measures].[IsBikes?]} ON 0,
+[Product].[Category].[Category].Members ON 1
+FROM
+[Adventure Works]

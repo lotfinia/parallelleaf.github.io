@@ -1,0 +1,9 @@
+SELECT [Measures].[Reseller Sales Amount] ON 0,
+TopCount
+   ({[Geography].[Geography].[City].Members
+      *[Date].[Fiscal].[Fiscal Year].Members}
+   , 5
+   , [Measures].[Reseller Sales Amount]
+   ) ON 1
+FROM [Adventure Works]
+WHERE([Product].[Product Categories].Bikes)

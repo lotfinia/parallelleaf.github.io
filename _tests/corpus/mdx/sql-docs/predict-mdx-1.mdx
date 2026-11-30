@@ -1,0 +1,7 @@
+WITH MEMBER MEASURES.CLNAME AS
+PREDICT("Customer Clusters", "Cluster()")
+MEMBER MEASURES.CLDISTANCE AS
+PREDICT("Customer Clusters", "ClusterDistance(Cluster())")
+SELECT {MEASURES.CLNAME, MEASURES.CLDISTANCE} ON 0
+FROM [Adventure Works]
+WHERE([Customer].[Customer Geography].[Customer].&[12012])

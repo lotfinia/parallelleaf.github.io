@@ -3,7 +3,7 @@
 # without trouble (Phase 6).
 # The security policy allows scripts, styles, images, and fonts from this site only, and stops other sites from
 # embedding any page. npm run check:inline fails the build if a page has anything inline that this would block.
-# Fair Roll's page adds its own, stricter policy in a meta tag (connect-src 'none').
+# Fair Roll's and Fair Copy's pages add their own, stricter policies in meta tags (connect-src 'none').
 /*
   Strict-Transport-Security: max-age=86400
   X-Content-Type-Options: nosniff

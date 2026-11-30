@@ -1,0 +1,19 @@
+WITH
+   MEMBER [Measures].[Order Percent by Category] AS
+   CoalesceEmpty
+(
+      ([Product].[Product Categories].CurrentMember,
+        Measures.[Order Quantity]) /
+          (
+           Ancestor
+           ( [Product].[Product Categories].CurrentMember,
+             [Product].[Product Categories].[Category]
+           ), Measures.[Order Quantity]
+       ), 0
+   ), FORMAT_STRING='Percent'
+SELECT
+   {Measures.[Order Quantity],
+      [Measures].[Order Percent by Category]} ON COLUMNS,
+{[Product].[Product].Members} ON ROWS
+FROM [Adventure Works]
+WHERE {[Date].[Calendar Year].[Calendar Year].&[2003]}

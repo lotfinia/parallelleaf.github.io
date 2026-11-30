@@ -1,0 +1,6 @@
+WITH MEMBER MEASURES.IIFDEMO AS
+IIF([Measures].[Internet Sales Amount]>10000
+, "Sales Are High", "Sales Are Low")
+SELECT {[Measures].[Internet Sales Amount],MEASURES.IIFDEMO} ON 0,
+[Date].[Date].[Date].MEMBERS ON 1
+FROM [Adventure Works]

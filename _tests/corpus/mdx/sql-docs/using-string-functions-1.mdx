@@ -1,0 +1,11 @@
+WITH
+//Returns the name of the current Product on rows
+MEMBER [Measures].[ProductName] AS [Product].[Product].CurrentMember.Name
+//Returns the uniquename of the current Product on rows
+MEMBER [Measures].[ProductUniqueName] AS [Product].[Product].CurrentMember.Uniquename
+//Returns the name of the Product dimension
+MEMBER [Measures].[ProductDimensionName] AS [Product].Name
+SELECT  {[Measures].[ProductName],[Measures].[ProductUniqueName],[Measures].[ProductDimensionName]}
+ON COLUMNS,
+[Product].[Product].MEMBERS  ON ROWS
+FROM [Adventure Works]

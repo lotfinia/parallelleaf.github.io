@@ -1,0 +1,15 @@
+WITH MEMBER DimensionUniqueName
+   AS [Product].UniqueName
+MEMBER HierarchyUniqueName
+   AS [Product].[Product Categories].UniqueName
+MEMBER LevelUniqueName
+   AS [Product].[Product Categories].[Subcategory].UniqueName
+MEMBER MemberUniqueName
+   AS [Product].[Product Categories].[Subcategory].[Bike Racks]
+SELECT
+   {DimensionUniqueName
+   , HierarchyUniqueName
+   , LevelUniqueName
+   , MemberUniqueName }
+   ON 0
+FROM [Adventure Works]

@@ -1,0 +1,11 @@
+SELECT
+[Measures].[Reseller Gross Profit] ON 0,
+Head
+   (Order
+      ([Product].[Product Categories].[SubCategory].members
+         ,[Measures].[Reseller Gross Profit]
+         ,BDESC
+      )
+   ,5
+   ) ON 1
+FROM [Adventure Works]

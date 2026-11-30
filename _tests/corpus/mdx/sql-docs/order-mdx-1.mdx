@@ -1,0 +1,8 @@
+SELECT
+  Measures.[Reseller Order Count] ON COLUMNS,
+  Order(
+    [Date].[Calendar].[Calendar Quarter].MEMBERS,
+    Measures.[Reseller Order Count],
+    DESC
+  ) ON ROWS
+FROM [Adventure Works]

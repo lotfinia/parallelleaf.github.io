@@ -1,0 +1,5 @@
+WITH MEMBER [Date].[Calendar].NumericValue as [Date].[Calendar].[July 1, 2001].Value
+MEMBER [Date].[Calendar].MemberName AS [Date].[Calendar].[July 1, 2001].Name
+
+SELECT {[Date].[Calendar].NumericValue, [Date].[Calendar].MemberName} ON 0
+from [Adventure Works]

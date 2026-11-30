@@ -1,0 +1,9 @@
+SELECT DrillUpLevel
+  ({[Product].[Product Categories].[All Products]
+    ,[Product].[Product Categories].[Subcategory].&[32],
+    [Product].[Product Categories].[Product].&[215]},
+  [Product].[Product Categories].[Subcategory]
+    )
+  ON 0
+  FROM [Adventure Works]
+  WHERE [Measures].[Internet Order Quantity]

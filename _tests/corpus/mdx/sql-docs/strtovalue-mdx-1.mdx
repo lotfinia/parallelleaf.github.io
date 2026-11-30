@@ -1,0 +1,9 @@
+WITH MEMBER Measures.x AS
+StrToValue
+   ([Product].[Product].CurrentMember.Properties ('Weight')
+   ,CONSTRAINED
+   )
+SELECT Measures.x ON 0
+,[Product].[Product].[Product].Members ON 1
+FROM [Adventure Works]
+WHERE [Product].[Product Categories].[Bikes]

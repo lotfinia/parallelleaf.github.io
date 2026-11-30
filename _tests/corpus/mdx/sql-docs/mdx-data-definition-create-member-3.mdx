@@ -1,0 +1,5 @@
+WITH MEMBER [Customer].[Customers].[USA]. USAWithoutWA AS
+[Customer].[Customers].[Country].&[USA] - [Customer].[Customers].[State Province.&[WA], SOLVE_ORDER=5
+,SCOPE_ISOLATION=CUBE
+SELECT {USAWithoutWA} ON 0 FROM SALES
+WHERE ProfitRatio

@@ -1,0 +1,15 @@
+SELECT Descendants
+   ([Geography].[Geography].[Country].&[United States]
+      //, [Geography].[Geography].[Country]
+   , [Geography].[Geography].[City]
+      //, [Geography].[Geography].Levels (3)
+      //, SELF
+      //, AFTER
+      , BEFORE
+      // BEFORE_AND_AFTER
+      //, SELF_AND_AFTER
+      //, SELF_AND_BEFORE
+      //,SELF_BEFORE_AFTER
+      //,LEAVES
+   ) ON 0
+FROM [Adventure Works]

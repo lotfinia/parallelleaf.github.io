@@ -1,0 +1,7 @@
+SELECT
+{[Measures].[Tax Amount]} ON 0,
+ORDER(
+[Sales Territory].[Sales Territory].[Group].MEMBERS
+,[Measures].[Tax Amount], DESC)
+ON 1
+FROM [Adventure Works]

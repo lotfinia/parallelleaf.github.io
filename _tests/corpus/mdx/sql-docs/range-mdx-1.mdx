@@ -1,0 +1,16 @@
+-- This query returns the freight cost per user
+-- for products, averaged by month, for the first quarter.
+With Member [Measures].[Freight Per Customer] as
+ (
+     [Measures].[Internet Freight Cost]
+     /
+     [Measures].[Customer Count]
+)
+
+SELECT
+    {[Ship Date].[Calendar].[Month].&[2004]&[1] : [Ship Date].[Calendar].[Month].&[2004]&[3]} ON 0,
+    [Product].[Category].[Category].Members ON 1
+FROM
+    [Adventure Works]
+WHERE
+    ([Measures].[Freight Per Customer])
