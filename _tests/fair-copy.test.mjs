@@ -122,7 +122,7 @@ test('MDX: formatting puts clauses, axes, and calculated members on their own li
       '    FORMAT_STRING = "Percent"',
       'SELECT',
       '  {[Measures].[Sales], [Measures].[Margin]} ON COLUMNS,',
-      '  NON EMPTY [Date].[Year].members ON ROWS',
+      '  NON EMPTY [Date].[Year].MEMBERS ON ROWS',
       'FROM',
       '  [Adventure Works]',
       'WHERE',
@@ -137,8 +137,8 @@ test('MDX: long sets and calls split one item per line, and subselects are inden
     [
       'SELECT',
       '    NON EMPTY CROSSJOIN(',
-      '        [Date].[Calendar Year].[Calendar Year].members,',
-      '        [Product].[Category].members',
+      '        [Date].[Calendar Year].[Calendar Year].MEMBERS,',
+      '        [Product].[Category].MEMBERS',
       '    ) ON 1',
       'FROM',
       '    (',
@@ -154,7 +154,7 @@ test('MDX: long sets and calls split one item per line, and subselects are inden
 test('MDX: comments stay where they were, and names and strings never change', () => {
   assert.equal(
     mdxFormat('-- top ten\nselect [Measures].[Sales] on 0, -- the measure\nhead([Customer].[Customer].members, 10) on 1 from [Sales]', { keywords: 'upper' }),
-    '-- top ten\nSELECT\n  [Measures].[Sales] ON 0, -- the measure\n  HEAD([Customer].[Customer].members, 10) ON 1\nFROM\n  [Sales]',
+    '-- top ten\nSELECT\n  [Measures].[Sales] ON 0, -- the measure\n  HEAD([Customer].[Customer].MEMBERS, 10) ON 1\nFROM\n  [Sales]',
   );
   assert.equal(mdxFormat("select [select] on 0 from [c] where [x].&['from']", { keywords: 'lower' }), "select\n  [select] on 0\nfrom\n  [c]\nwhere\n  [x].&['from']");
 });
@@ -164,8 +164,41 @@ test('MDX: signs, ranges, and keys are spaced as MDX is written', () => {
     'select\n  {[Date].[2020]:[Date].[2023]} on 0\nfrom\n  [c]\nwhere\n  [Measures].[x] * -1');
 });
 
-test('MDX: script statements get a line each', () => {
-  assert.equal(mdxFormat('scope([Measures].[R]); this = 1; end scope;', { keywords: 'upper' }), 'SCOPE([Measures].[R]);\n\nTHIS = 1;\n\nEND SCOPE;');
+test('MDX: script statements get a line each, indented inside SCOPE … END SCOPE', () => {
+  assert.equal(mdxFormat('scope([Measures].[R]); this = 1; end scope;', { keywords: 'upper' }), 'SCOPE([Measures].[R]);\n  THIS = 1;\nEND SCOPE;');
+  assert.equal(
+    mdxFormat('calculate; scope([Measures].[R]); scope([Date].[Year].&[2024]); this = 1; end scope; -- 2024\nthis = 2; end scope; freeze([Measures].[R]);', { keywords: 'upper' }),
+    [
+      'CALCULATE;',
+      '',
+      'SCOPE([Measures].[R]);',
+      '  SCOPE([Date].[Year].&[2024]);',
+      '    THIS = 1;',
+      '  END SCOPE; -- 2024',
+      '  THIS = 2;',
+      'END SCOPE;',
+      '',
+      'FREEZE([Measures].[R]);',
+    ].join('\n'),
+  );
+  assert.equal(mdxFormat('scope([a]); scope([b]); this = 1; end scope; end scope;', { indent: 'tab' }),
+    'scope([a]);\n\tscope([b]);\n\t\tthis = 1;\n\tend scope;\nend scope;');
+});
+
+test('MDX: every SCOPE needs an END SCOPE', () => {
+  assert.deepEqual(mdxFound('scope([a]); this = 1;'), ['1:1 This SCOPE has no END SCOPE.']);
+  assert.deepEqual(mdxFound('this = 1; end scope;'), ['1:11 This END SCOPE has no SCOPE to close.']);
+  assert.deepEqual(mdxFound('scope([a]); scope([b]); this = 1; end scope; end scope;'), []);
+});
+
+test('MDX: keywords, known functions, and flags take the case asked for, even after a dot', () => {
+  const query = 'select order([Customer].[Customer].members, [Measures].[Sales], bdesc) dimension properties member_caption on 0 from [c] where [Date].[Year].currentmember.prevmember';
+  assert.equal(mdxFormat(query, { keywords: 'upper' }),
+    'SELECT\n  ORDER([Customer].[Customer].MEMBERS, [Measures].[Sales], BDESC) DIMENSION PROPERTIES MEMBER_CAPTION ON 0\nFROM\n  [c]\nWHERE\n  [Date].[Year].CURRENTMEMBER.PREVMEMBER');
+  assert.equal(mdxFormat('SELECT TopCount([P].Members, 5) ON 0 FROM [c]', { keywords: 'lower' }), 'select\n  topcount([P].members, 5) on 0\nfrom\n  [c]');
+  // A function of your own, after a dot, and an unknown word in a path, are left as written.
+  assert.equal(mdxFormat('select MyLib.MyFunc([x]) on 0, [Date].Calendar on 1 from [c]', { keywords: 'upper' }),
+    'SELECT\n  MyLib.MyFunc([x]) ON 0,\n  [Date].Calendar ON 1\nFROM\n  [c]');
 });
 
 test('MDX: formatting twice changes nothing more', () => {

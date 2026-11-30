@@ -1,9 +1,11 @@
 // MDX for Fair Copy: Multidimensional Expressions, the query language of Analysis Services cubes, not Markdown
 // with JSX. No open-source library reads MDX in the browser, so this file is Fair Copy's own:
 // - a tokenizer, which also finds unclosed [names], strings, and comments, and unmatched braces and parentheses;
-// - checks on each query's shape: a SELECT needs a FROM and a cube, each axis an ON, each WITH MEMBER or SET an AS;
+// - checks on each query's shape: a SELECT needs a FROM and a cube, each axis an ON, each WITH MEMBER or SET an AS,
+//   and in a script, each SCOPE an END SCOPE;
 // - a formatter in SQL Formatter's style: clauses on their own lines, one axis or formula per line, and sets,
-//   tuples, and calls longer than a line split one item per line.
+//   tuples, and calls longer than a line split one item per line. Script statements get a line each, indented
+//   inside SCOPE … END SCOPE. The page asks for UPPERCASE keywords and function names unless told otherwise.
 // Formatting is guarded like SQL's: the result replaces the text only if it has the same tokens, apart from the
 // case of keywords and function names when asked. Names in brackets and strings are never changed.
 import { problemAt } from './position.js';
@@ -13,19 +15,51 @@ import { problemAt } from './position.js';
 /** @typedef {{ type: 'group', open: Token, close: Token, items: Item[] }} Group */
 /** @typedef {Token | Group} Item */
 
-export const NOTE = 'Fair Copy finds unclosed names, strings, comments, braces, and parentheses, and queries missing a FROM, an axis’s ON, or a calculated member’s AS. It doesn’t know your cube’s dimensions and measures, or every MDX function, so a query that passes here can still fail.';
+export const NOTE = 'Fair Copy finds unclosed names, strings, comments, braces, and parentheses; queries missing a FROM, an axis’s ON, or a calculated member’s AS; and a SCOPE with no END SCOPE. It doesn’t know your cube’s dimensions and measures, or every MDX function, so a query that passes here can still fail.';
 
 const REFUSED = 'Fair Copy couldn’t format this without changing more than its spacing, so your text is as you left it.';
 
-// Words whose case the Keywords setting changes, along with function names (any word followed by a parenthesis).
-// A word after a dot, like .Members or .CurrentMember, is left as written.
+// The Keywords setting changes the case of the words in these three lists, wherever they are, and of any other
+// function called with parentheses, unless it follows a dot (MyAssembly.MyFunction() is left as written). MDX
+// doesn't care about case, so none of this changes what a query means.
 const KEYWORDS = new Set([
   'SELECT', 'FROM', 'WHERE', 'WITH', 'MEMBER', 'SET', 'CELL', 'CALCULATION', 'PROPERTIES', 'DIMENSION', 'AS', 'ON',
   'NON', 'EMPTY', 'COLUMNS', 'ROWS', 'PAGES', 'SECTIONS', 'CHAPTERS', 'AXIS', 'AND', 'OR', 'NOT', 'XOR', 'IS', 'NULL',
-  'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'CREATE', 'ALTER', 'DROP', 'SCOPE', 'THIS', 'CURRENTCUBE', 'CALCULATE',
+  'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'IF', 'CREATE', 'ALTER', 'DROP', 'SCOPE', 'THIS', 'CURRENTCUBE', 'CALCULATE',
   'FORMAT_STRING', 'SOLVE_ORDER', 'VISIBLE', 'NON_EMPTY_BEHAVIOR', 'SESSION', 'GLOBAL', 'HIDDEN', 'DRILLTHROUGH',
   'MAXROWS', 'FIRSTROWSET', 'RETURN', 'EXISTING', 'FREEZE', 'FOR', 'CUBE',
 ]);
+// The MDX functions in Microsoft's reference, including the ones written after a dot, such as .Members.
+const FUNCTIONS = new Set([
+  'ADDCALCULATEDMEMBERS', 'AGGREGATE', 'ALLMEMBERS', 'ANCESTOR', 'ANCESTORS', 'ASCENDANTS', 'AVG', 'BOTTOMCOUNT',
+  'BOTTOMPERCENT', 'BOTTOMSUM', 'CALCULATIONCURRENTPASS', 'CALCULATIONPASSVALUE', 'CHILDREN', 'CLOSINGPERIOD',
+  'COALESCEEMPTY', 'CORRELATION', 'COUNT', 'COUSIN', 'COVARIANCE', 'COVARIANCEN', 'CROSSJOIN', 'CURRENT',
+  'CURRENTMEMBER', 'CURRENTORDINAL', 'CUSTOMDATA', 'DATAMEMBER', 'DEFAULTMEMBER', 'DESCENDANTS', 'DIMENSIONS',
+  'DISTINCT', 'DISTINCTCOUNT', 'DRILLDOWNLEVEL', 'DRILLDOWNLEVELBOTTOM', 'DRILLDOWNLEVELTOP', 'DRILLDOWNMEMBER',
+  'DRILLDOWNMEMBERBOTTOM', 'DRILLDOWNMEMBERTOP', 'DRILLUPLEVEL', 'DRILLUPMEMBER', 'ERROR', 'EXCEPT', 'EXISTS',
+  'EXTRACT', 'FILTER', 'FIRSTCHILD', 'FIRSTSIBLING', 'GENERATE', 'HEAD', 'HIERARCHIZE', 'HIERARCHY', 'IIF',
+  'INTERSECT', 'ISANCESTOR', 'ISEMPTY', 'ISGENERATION', 'ISLEAF', 'ISSIBLING', 'ITEM', 'KPIGOAL', 'KPISTATUS',
+  'KPITREND', 'KPIVALUE', 'KPIWEIGHT', 'KPICURRENTTIMEMEMBER', 'KPIPARENT', 'LAG', 'LASTCHILD', 'LASTPERIODS',
+  'LASTSIBLING', 'LEAD', 'LEAVES', 'LEVEL', 'LEVELS', 'LINKMEMBER', 'LINREGINTERCEPT', 'LINREGPOINT', 'LINREGR2',
+  'LINREGSLOPE', 'LINREGVARIANCE', 'LOOKUPCUBE', 'MAX', 'MEASUREGROUPMEASURES', 'MEDIAN', 'MEMBERS', 'MEMBERTOSTR',
+  'MIN', 'MTD', 'NAME', 'NAMETOSET', 'NEXTMEMBER', 'NONEMPTY', 'NONEMPTYCROSSJOIN', 'OPENINGPERIOD', 'ORDER',
+  'ORDINAL', 'PARALLELPERIOD', 'PARENT', 'PERIODSTODATE', 'PREDICT', 'PREVMEMBER', 'QTD', 'RANK', 'ROLLUPCHILDREN',
+  'ROOT', 'SETTOARRAY', 'SETTOSTR', 'SIBLINGS', 'STDDEV', 'STDDEVP', 'STDEV', 'STDEVP', 'STRIPCALCULATEDMEMBERS',
+  'STRTOMEMBER', 'STRTOSET', 'STRTOTUPLE', 'STRTOVALUE', 'SUBSET', 'SUM', 'TAIL', 'TOGGLEDRILLSTATE', 'TOPCOUNT',
+  'TOPPERCENT', 'TOPSUM', 'TUPLETOSTR', 'UNION', 'UNIQUENAME', 'UNKNOWNMEMBER', 'UNORDER', 'USERNAME', 'VALIDMEASURE',
+  'VALUE', 'VAR', 'VARIANCE', 'VARIANCEP', 'VARP', 'VISUALTOTALS', 'WTD', 'YTD',
+]);
+// Flags that functions take, such as Order's BDESC, and the intrinsic member and cell properties.
+const FLAGS = new Set([
+  'ASC', 'DESC', 'BASC', 'BDESC', 'SELF', 'AFTER', 'BEFORE', 'BEFORE_AND_AFTER', 'SELF_AND_AFTER', 'SELF_AND_BEFORE',
+  'SELF_BEFORE_AFTER', 'ALL', 'RECURSIVE', 'INCLUDE_CALC_MEMBERS', 'EXCLUDEEMPTY', 'INCLUDEEMPTY', 'POST',
+  'MEMBER_CAPTION', 'MEMBER_NAME', 'MEMBER_UNIQUE_NAME', 'MEMBER_KEY', 'MEMBER_TYPE', 'MEMBER_VALUE',
+  'PARENT_UNIQUE_NAME', 'PARENT_LEVEL', 'LEVEL_NUMBER', 'LEVEL_UNIQUE_NAME', 'HIERARCHY_UNIQUE_NAME',
+  'CHILDREN_CARDINALITY', 'FORMATTED_VALUE', 'CELL_ORDINAL', 'FORE_COLOR', 'BACK_COLOR', 'FONT_NAME', 'FONT_SIZE',
+  'FONT_FLAGS', 'LANGUAGE', 'ACTION_TYPE', 'UPDATEABLE', 'CAPTION', 'DISPLAY_FOLDER', 'ASSOCIATED_MEASURE_GROUP',
+  'SCOPE_ISOLATION',
+]);
+const KNOWN = (/** @type {string} */ upper) => KEYWORDS.has(upper) || FUNCTIONS.has(upper) || FLAGS.has(upper);
 const AXES = new Set(['COLUMNS', 'ROWS', 'PAGES', 'SECTIONS', 'CHAPTERS']);
 // A set, tuple, or call longer than this is split one item per line.
 const WIDTH = 60;
@@ -298,7 +332,18 @@ export function check(text) {
   if (problems.length) return { problems, more: 0 };
   /** @type {Problem[]} */
   const shape = [];
-  for (const statement of statements(nest(tokens))) checkQuery(statement, text, shape);
+  /** @type {Token[]} */
+  const scopes = [];
+  for (const statement of statements(nest(tokens))) {
+    // In a script, each SCOPE needs an END SCOPE, and they nest.
+    const sig = statement.filter((t) => !isComment(t));
+    if (isKeyword(sig, 0, 'SCOPE')) scopes.push(/** @type {Token} */ (sig[0]));
+    else if (isKeyword(sig, 0, 'END') && isKeyword(sig, 1, 'SCOPE') && !scopes.pop()) {
+      shape.push(problemAt(text, /** @type {Token} */ (sig[0]).start, 'This END SCOPE has no SCOPE to close.'));
+    }
+    checkQuery(statement, text, shape);
+  }
+  for (const scope of scopes) shape.push(problemAt(text, scope.start, 'This SCOPE has no END SCOPE.'));
   shape.sort((a, b) => a.offset - b.offset);
   return shape.length ? { problems: shape, more: 0 } : { problems: [], more: 0, note: NOTE };
 }
@@ -375,8 +420,8 @@ class Writer {
       const upper = t.text.toUpperCase();
       const keyword = KEYWORDS.has(upper);
       let shown = t.text;
-      if (this.keywords !== 'preserve' && !dotted && (keyword || call)) shown = this.keywords === 'upper' ? upper : t.text.toLowerCase();
-      t = { ...t, fn: call && (dotted || !keyword || upper === 'AXIS' || upper === 'SCOPE') };
+      if (this.keywords !== 'preserve' && (KNOWN(upper) || (call && !dotted))) shown = this.keywords === 'upper' ? upper : t.text.toLowerCase();
+      t = { ...t, fn: call && (dotted || !keyword || ['AXIS', 'SCOPE', 'FREEZE'].includes(upper)) };
       this.write(shown, t, t);
       return;
     }
@@ -444,15 +489,30 @@ class Writer {
     return 1;
   }
 
-  /** A query or script statement: WITH, SELECT, FROM, and WHERE start lines, with their contents indented. */
-  statement(/** @type {Item[]} */ items, /** @type {number} */ base) {
+  /**
+   * Queries and script statements. In a query, WITH, SELECT, FROM, and WHERE start lines, with their contents
+   * indented. In a script, statements end with semicolons and get a line each, and the ones between SCOPE and
+   * END SCOPE are indented a level. Statements outside any SCOPE have a blank line between them.
+   */
+  statement(/** @type {Item[]} */ items, /** @type {number} */ outer) {
     let clause = '';
+    let depth = 0;
+    let base = outer;
+    let starting = true;
+    let opens = false;
     for (let i = 0; i < items.length; i++) {
       const t = items[i];
+      const next = items.slice(i + 1).find((x) => !isComment(x));
+      const nextWord = next?.type === 'word' && !isPunct(items[i + 1], '.') ? next.text.toUpperCase() : '';
+      if (starting && !isComment(t)) {
+        starting = false;
+        if (isKeyword(items, i, 'SCOPE')) opens = true;
+        else if (isKeyword(items, i, 'END') && nextWord === 'SCOPE') depth = Math.max(0, depth - 1);
+        base = outer + depth;
+        this.nl(base);
+      }
       if (t.type === 'word' && !afterDot(items, i)) {
         const word = t.text.toUpperCase();
-        const next = items.slice(i + 1).find((x) => !isComment(x));
-        const nextWord = next?.type === 'word' ? next.text.toUpperCase() : '';
         if (['WITH', 'SELECT', 'FROM', 'WHERE'].includes(word)) {
           this.nl(base);
           this.token(items, i);
@@ -483,9 +543,12 @@ class Writer {
       if (isPunct(t, ';')) {
         this.write(';', /** @type {Token} */ (t), /** @type {Token} */ (t));
         i += this.trailing(items, i);
-        this.blank();
-        this.level = base;
+        if (opens) depth++;
+        if (depth === 0) this.blank();
+        this.nl(outer + depth);
         clause = '';
+        starting = true;
+        opens = false;
         continue;
       }
       this.item(items, i);

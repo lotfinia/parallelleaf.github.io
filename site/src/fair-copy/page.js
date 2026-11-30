@@ -5,14 +5,16 @@
 const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 
 // `partial`: Fair Copy can't fully check the language, so a clean check says "No problems found", not "Valid".
-// Those languages also have keywords whose case can be changed.
+// Those languages also have keywords whose case can be changed. `keywords` is that case until someone picks one:
+// MDX capitalizes its keywords and function names, and SQL keeps them as written.
 const LANGUAGES = {
-  json: { name: 'JSON', partial: false },
-  mdx: { name: 'MDX', partial: true },
-  tsql: { name: 'T-SQL', partial: true },
-  bigquery: { name: 'BigQuery SQL', partial: true },
+  json: { name: 'JSON', partial: false, keywords: 'preserve' },
+  mdx: { name: 'MDX', partial: true, keywords: 'upper' },
+  tsql: { name: 'T-SQL', partial: true, keywords: 'preserve' },
+  bigquery: { name: 'BigQuery SQL', partial: true, keywords: 'preserve' },
 };
-const DEFAULTS = Object.freeze({ lang: 'json', indent: '2', keywords: 'preserve' });
+// keywords: '' means the language's own default. A case someone picks applies to every language.
+const DEFAULTS = Object.freeze({ lang: 'json', indent: '2', keywords: '' });
 const CHOICES = { lang: Object.keys(LANGUAGES), indent: ['2', '4', 'tab'], keywords: ['preserve', 'upper', 'lower'] };
 // A check or format that takes longer than this is stopped, and the worker started afresh.
 const TIMEOUT_MS = 15000;
@@ -37,6 +39,7 @@ let copyTimer = 0;
 let busyTimer = 0;
 
 const lang = () => LANGUAGES[/** @type {keyof typeof LANGUAGES} */ (settings.lang)];
+const keywordCase = () => settings.keywords || lang().keywords;
 const plural = (n, one, many) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 
 /* Settings <-> the address after the #. Only settings that differ from the defaults are written. */
@@ -61,7 +64,7 @@ function writeFragment() {
 function showSettings() {
   for (const radio of document.querySelectorAll('input[name="lang"]')) radio.checked = radio.value === settings.lang;
   $('indent').value = settings.indent;
-  $('keywords').value = settings.keywords;
+  $('keywords').value = keywordCase();
   const { name, partial } = lang();
   $('code-label').textContent = `${name} to check or format`;
   code.placeholder = `Paste ${name} here`;
@@ -104,7 +107,7 @@ function startWorker() {
 function ask(action, text = '') {
   if (!worker) startWorker();
   const id = nextId++;
-  const options = { indent: settings.indent === 'tab' ? 'tab' : Number(settings.indent), keywords: settings.keywords };
+  const options = { indent: settings.indent === 'tab' ? 'tab' : Number(settings.indent), keywords: keywordCase() };
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => stopWorker(new Error('timeout')), TIMEOUT_MS);
     waiting.set(id, { resolve, reject, timer });
