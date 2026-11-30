@@ -1,0 +1,14 @@
+-- This query returns the gross profit margin (GPM)
+-- for clothing sales where the GPM is less than 30%.
+With Member [Measures].[LowGPM] as
+  IIF(
+      [Measures].[Gross Profit Margin] < .3,
+      [Measures].[Gross Profit Margin],
+      null)
+SELECT NON EMPTY
+    [Sales Territory].[Sales Territory Country].Members ON 0,
+    [Product].[Category].[Clothing] ON 1
+FROM
+    [Adventure Works]
+WHERE
+    ([Measures].[LowGPM])

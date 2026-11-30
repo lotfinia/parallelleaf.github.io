@@ -1,7 +1,7 @@
 // JSON for Fair Copy: strict JSON as RFC 8259 defines it. jsonc-parser (the parser in VS Code) does the checking,
 // with its comments and trailing commas turned off, and the browser's own JSON.parse has to agree. Formatting only
 // changes spaces and line breaks, so numbers too big for JavaScript and repeated keys come out exactly as written.
-import { applyEdits, format as formatEdits, parse, ParseErrorCode as Code } from 'jsonc-parser';
+import { createScanner, parse, ParseErrorCode as Code, SyntaxKind as Kind } from 'jsonc-parser';
 import { problemAt } from './position.js';
 
 /** @typedef {import('./position.js').Problem} Problem */
@@ -42,7 +42,13 @@ function before(text, offset) {
 export function check(text) {
   /** @type {import('jsonc-parser').ParseError[]} */
   const errors = [];
-  parse(text, errors, { disallowComments: true, allowTrailingComma: false, allowEmptyContent: false });
+  try {
+    parse(text, errors, { disallowComments: true, allowTrailingComma: false, allowEmptyContent: false });
+  } catch (error) {
+    // jsonc-parser reads nesting by recursion, so thousands of levels run out of stack.
+    if (!(error instanceof RangeError)) throw error;
+    return { problems: [problemAt(text, 0, 'This is nested too deeply for Fair Copy to read: thousands of levels of brackets or braces.')], more: 0 };
+  }
   const problems = [];
   for (const { error, offset } of errors) {
     const atCloser = (error === Code.ValueExpected || error === Code.PropertyNameExpected) && /[\]}]/.test(text[offset] ?? '');
@@ -73,6 +79,44 @@ export function check(text) {
 }
 
 /**
+ * Lays out valid JSON one item per line, copying every token as written. jsonc-parser has a formatter, but it
+ * writes "undefined" into any line indented exactly 200 characters (50 levels at 4 spaces), and this is short.
+ * It works token by token, without recursion, so any depth is fine.
+ * @param {string} text
+ * @param {string} unit One level of indent.
+ */
+function pretty(text, unit) {
+  const scanner = createScanner(text, true);
+  const tokens = [];
+  for (let kind = scanner.scan(); kind !== Kind.EOF; kind = scanner.scan()) {
+    tokens.push({ kind, raw: text.slice(scanner.getTokenOffset(), scanner.getTokenOffset() + scanner.getTokenLength()) });
+  }
+  const opens = [Kind.OpenBraceToken, Kind.OpenBracketToken];
+  const closes = [Kind.CloseBraceToken, Kind.CloseBracketToken];
+  let out = '';
+  let depth = 0;
+  const line = () => `\n${unit.repeat(depth)}`;
+  for (let i = 0; i < tokens.length; i++) {
+    const { kind, raw } = tokens[i];
+    if (opens.includes(kind)) {
+      // An empty object or array stays on one line: {} or [].
+      if (closes.includes(tokens[i + 1]?.kind)) {
+        out += raw + tokens[++i].raw;
+        continue;
+      }
+      depth++;
+      out += raw + line();
+    } else if (closes.includes(kind)) {
+      depth--;
+      out += line() + raw;
+    } else if (kind === Kind.CommaToken) out += `,${line()}`;
+    else if (kind === Kind.ColonToken) out += ': ';
+    else out += raw;
+  }
+  return out;
+}
+
+/**
  * @param {string} text
  * @param {{ indent?: 2 | 4 | 'tab' }} [options]
  * @returns {{ problems: Problem[], more: number, text?: string, refused?: string }}
@@ -80,9 +124,7 @@ export function check(text) {
 export function format(text, { indent = 2 } = {}) {
   const checked = check(text);
   if (checked.problems.length) return checked;
-  const tabs = indent === 'tab';
-  const edits = formatEdits(text, undefined, { tabSize: tabs ? 4 : indent, insertSpaces: !tabs, eol: '\n', keepLines: false });
-  const formatted = applyEdits(text, edits).trim();
+  const formatted = pretty(text, indent === 'tab' ? '\t' : ' '.repeat(indent));
   // Only spacing should have changed. If anything else did, keep the original.
   if (check(formatted).problems.length || JSON.stringify(JSON.parse(formatted)) !== JSON.stringify(JSON.parse(text))) {
     return { problems: [], more: 0, refused: 'Fair Copy couldn’t format this without changing it, so your text is as you left it.' };

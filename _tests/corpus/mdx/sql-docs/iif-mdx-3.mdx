@@ -1,0 +1,13 @@
+SELECT {[Measures].[Internet Sales Amount]} ON 0,
+//If Internet Sales Amount is zero or null
+//returns the current year and the All Customers member
+//else returns the current year broken down by Country
+GENERATE(
+[Date].[Calendar Year].[Calendar Year].MEMBERS
+, IIF([Measures].[Internet Sales Amount]=0,
+{([Date].[Calendar Year].CURRENTMEMBER, [Customer].[Country].[All Customers])}
+, {{[Date].[Calendar Year].CURRENTMEMBER} * [Customer].[Country].[Country].MEMBERS}
+))
+ON 1
+FROM [Adventure Works]
+WHERE([Product].[Product Categories].[Subcategory].&[26])

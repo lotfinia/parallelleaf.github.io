@@ -1,0 +1,7 @@
+SELECT
+   {Measures.[Order Quantity]} ON COLUMNS,
+   [Product].[Product Line].[Product Line].Members ON ROWS
+FROM
+   [Adventure Works]
+WHERE
+   {[Date].[Calendar Year].[Calendar Year].&[2003]}

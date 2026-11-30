@@ -1,0 +1,8 @@
+SELECT [Measures].[Reseller Sales Amount] ON 0,
+TopSum
+   ({[Geography].[Geography].[City].Members}
+   , 6000000
+   , [Measures].[Reseller Sales Amount]
+   ) ON 1
+FROM [Adventure Works]
+WHERE([Product].[Product Categories].Bikes)

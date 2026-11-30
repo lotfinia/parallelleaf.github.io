@@ -1,0 +1,8 @@
+WITH MEMBER
+[Customer].[Customer Geography].[Country].&[United States].[West Coast] AS
+[Customer].[Customer Geography].[State-Province].&[OR]&[US] +
+[Customer].[Customer Geography].[State-Province].&[WA]&[US] +
+[Customer].[Customer Geography].[State-Province].&[CA]&[US]
+SELECT [Measures].[Internet Order Count] ON 0,
+DRILLDOWNLEVEL([Customer].[Customer Geography].[Country].&[United States],,,INCLUDE_CALC_MEMBERS) on 1
+FROM [Adventure Works]

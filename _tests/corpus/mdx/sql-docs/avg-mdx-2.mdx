@@ -1,0 +1,22 @@
+WITH MEMBER Measures.[Avg Gross Profit Margin] AS
+Avg(
+Descendants(
+[Ship Date].[Fiscal].CurrentMember,
+[Ship Date].[Fiscal].[Date]
+),
+Measures.[Gross Profit Margin]
+), format_String='percent'
+MEMBER Measures.[Avg Gross Profit Margin Including Empty Days] AS
+Avg(
+Descendants(
+[Ship Date].[Fiscal].CurrentMember,
+[Ship Date].[Fiscal].[Date]
+),
+CoalesceEmpty(Measures.[Gross Profit Margin],0)
+), Format_String='percent'
+SELECT
+{Measures.[Avg Gross Profit Margin],Measures.[Avg Gross Profit Margin Including Empty Days]} ON COLUMNS,
+[Ship Date].[Fiscal].[Fiscal Year].Members ON ROWS
+FROM
+[Adventure Works]
+WHERE([Product].[Product Categories].[Product].&[344])

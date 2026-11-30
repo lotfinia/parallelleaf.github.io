@@ -1,0 +1,26 @@
+WITH MEMBER Measures.x AS Dimensions
+   ('[Product].[Product Model Lines]').Name
+SELECT Measures.x on 0
+FROM [Adventure Works]
+
+WITH MEMBER Measures.x AS Dimensions
+   ('[Product].[Product Model Lines]').Levels.Count
+SELECT Measures.x on 0
+FROM [Adventure Works]
+
+WITH MEMBER Measures.x AS Dimensions
+   ('[Product].[Product Model Lines]').Members.Count
+SELECT Measures.x on 0
+FROM [Adventure Works]
+
+WITH MEMBER Measures.x AS Dimensions(0).Name
+SELECT Measures.x on 0
+FROM [Adventure Works]
+
+WITH MEMBER Measures.x AS Dimensions(0).Levels.Count
+SELECT measures.x on 0
+FROM [Adventure Works]
+
+WITH MEMBER Measures.x AS Dimensions(0).Members.Count
+SELECT measures.x on 0
+FROM [Adventure Works]

@@ -1,0 +1,9 @@
+SELECT BottomCount([Product].[Product Categories].[Subcategory].Members
+   , 10
+   , [Measures].[Reseller Sales Amount]) ON 0,
+   [Date].[Calendar].[Calendar Year].Members ON 1
+
+FROM
+    [Adventure Works]
+WHERE
+    [Measures].[Reseller Order Quantity]

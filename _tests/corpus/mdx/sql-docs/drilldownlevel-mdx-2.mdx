@@ -1,0 +1,3 @@
+SELECT
+DRILLDOWNLEVEL({[Product].[Product Categories]} * {[Sales Territory].[Sales Territory]},,0) ON COLUMNS
+FROM [Adventure Works]

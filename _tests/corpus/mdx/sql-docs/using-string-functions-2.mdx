@@ -1,0 +1,11 @@
+WITH
+//Returns the names of the current Product and its ancestors up to the All Member
+MEMBER [Measures].[AncestorNames] AS
+GENERATE(
+ASCENDANTS([Product].[Product Categories].CurrentMember)
+, [Product].[Product Categories].CurrentMember.Name, ", ")
+SELECT
+{[Measures].[AncestorNames]}
+ON COLUMNS,
+[Product].[Product Categories].MEMBERS  ON ROWS
+FROM [Adventure Works]

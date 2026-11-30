@@ -1,0 +1,5 @@
+WITH MEMBER MEASURES.ISSIBLINGDEMO AS
+IsSibling([Date].[Fiscal].CURRENTMEMBER, [Date].[Fiscal].[Month].&[2002]&[7])
+SELECT {MEASURES.ISSIBLINGDEMO} ON 0,
+[Date].[Fiscal].MEMBERS ON 1
+FROM [Adventure Works]

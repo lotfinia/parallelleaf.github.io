@@ -1,0 +1,12 @@
+WITH MEMBER
+[Product].[Product Categories].[Category].&[3].[Premium Clothes] AS
+[Product].[Product Categories].[Subcategory].&[18] +
+[Product].[Product Categories].[Subcategory].&[21]
+SELECT [Measures].[Reseller Order Count] ON 0,
+DRILLDOWNLEVELBOTTOM(
+  [Product].[Product Categories].children ,
+  9,
+  [Product].[Product Categories].[Category] ,
+  [Measures].[Reseller Order Count],
+  INCLUDE_CALC_MEMBERS ) ON 1
+FROM [Adventure Works]

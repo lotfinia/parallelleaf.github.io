@@ -1,0 +1,9 @@
+SELECT
+   VisualTotals
+   ({[Product].[Category].[All Products]
+      ,[Product].[Category].[Accessories]
+      ,[Product].[Category].[Clothing]}
+      , '* - Visual Total'
+   ) ON Columns
+, [Measures].[Internet Sales Amount] ON Rows
+FROM [Adventure Works]

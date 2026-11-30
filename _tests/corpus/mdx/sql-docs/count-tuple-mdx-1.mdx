@@ -1,0 +1,4 @@
+WITH MEMBER MEASURES.COUNTTUPLE AS
+COUNT(([Measures].[Internet Sales Amount], [Date].[Calendar].[Calendar Year].&[2001]))
+SELECT MEASURES.COUNTTUPLE ON 0
+FROM [Adventure Works]

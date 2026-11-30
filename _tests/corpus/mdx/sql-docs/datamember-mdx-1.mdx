@@ -1,0 +1,6 @@
+WITH MEMBER measures.IndividualQuota AS
+([Employee].[Employees].currentmember.datamember, [Measures].[Sales Amount Quota])
+,FORMAT_STRING='Currency'
+SELECT {[Measures].[Sales Amount Quota],[Measures].IndividualQuota} ON COLUMNS,
+[Employee].[Employees].MEMBERS ON ROWS
+FROM [Adventure Works]

@@ -1,0 +1,13 @@
+WITH MEMBER Measures.[Avg Gross Profit Margin] AS
+   Avg(
+      Descendants(
+         [Ship Date].[Fiscal].CurrentMember,
+            [Ship Date].[Fiscal].[Date]
+      ),
+      Measures.[Gross Profit Margin]
+   )
+SELECT
+   Measures.[Avg Gross Profit Margin] ON COLUMNS,
+      [Ship Date].[Fiscal].[Fiscal Year].[FY 2003].Children ON ROWS
+FROM
+   [Adventure Works]

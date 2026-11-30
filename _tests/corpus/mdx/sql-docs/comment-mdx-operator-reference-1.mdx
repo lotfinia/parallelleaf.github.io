@@ -1,0 +1,10 @@
+-- This member returns the gross profit margin for product types
+-- and reseller types crossjoined by year.
+SELECT
+    [Date].[Calendar].[Calendar Year].Members *
+      [Reseller].[Reseller Type].Children ON 0,
+    [Product].[Category].[Category].Members ON 1
+FROM -- Select from the Adventure Works cube.
+    [Adventure Works]
+WHERE
+    [Measures].[Gross Profit Margin]

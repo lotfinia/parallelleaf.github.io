@@ -1,0 +1,4 @@
+WITH MEMBER measures.X AS
+   [Product].[Model Name].children.count
+SELECT Measures.X ON 0
+FROM [Adventure Works]

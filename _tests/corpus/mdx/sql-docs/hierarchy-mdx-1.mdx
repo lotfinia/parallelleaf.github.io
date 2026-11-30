@@ -1,0 +1,6 @@
+WITH
+MEMBER Measures.HierarchyName as
+[Date].[Calendar].Currentmember.Hierarchy.Name
+SELECT {Measures.HierarchyName}  ON 0,
+{[Date].[Calendar].[All Periods]} ON 1
+FROM [Adventure Works]

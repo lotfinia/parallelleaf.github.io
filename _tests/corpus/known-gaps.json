@@ -1,0 +1,30 @@
+{
+  "//": "Corpus files Fair Copy doesn't pass, with how each fails and why. Some aren't valid code to begin with; the rest are syntax Fair Copy can't read yet. fair-copy-corpus.test.mjs fails if any other file fails, or if one of these starts passing.",
+
+  "bigquery/bigquery-utils/scripts/optimization/anti-pattern-recognittion-tool-scripts/update_queries_by_hash_w_anti_patterns.sql": { "fails": "check", "why": "Not valid SQL as it stands: it has template placeholders such as t1.<input_table_id_col_name>, to be filled in before it runs." },
+  "bigquery/bigquery-utils/tools/automatic_query_fixer/examples/syntax_error.sql": { "fails": "check", "why": "Not valid on purpose: an example of a syntax error, max(value$), for the query fixer to repair." },
+  "bigquery/bigquery-utils/tools/legacy_sql_tranlsation_helper/sample_sql/sample1.sql": { "fails": "check", "why": "Legacy SQL, not GoogleSQL: [projectid:test.simple_table1] is the old table syntax, which the translation helper converts." },
+
+  "m/DataConnectors/testframework/tests/ConnectorConfigs/generic/ParameterQueries/Generic.parameterquery.pq": { "fails": "check", "why": "Not M: a placeholder sentence, 'Replace with the M query…', above an example in comments." },
+
+  "mdx/sql-docs/drilldownlevel-mdx-1.mdx": { "fails": "check", "why": "A typo in Microsoft's example: an extra } after the second set, before the parenthesis closes." },
+  "mdx/sql-docs/identifiers-mdx-3.mdx": { "fails": "check", "why": "A 'hypothetical' statement in the docs about identifiers, with no ON axis, so not a query MDX accepts." },
+  "mdx/sql-docs/mdx-data-definition-create-member-2.mdx": { "fails": "check", "why": "A typo in Microsoft's example: [State Province.&[WA] is missing the ] after State Province." },
+  "mdx/sql-docs/mdx-data-definition-create-member-3.mdx": { "fails": "check", "why": "The same example as create-member-2, with the same missing ]." },
+  "mdx/sql-docs/mdx-scripting-if-1.mdx": { "fails": "check", "why": "A fragment of a script: it opens a SCOPE and the docs leave out its END SCOPE." },
+
+  "tsql/SqlScriptDOM/CreateIndexStatementTests100.sql": { "fails": "check", "why": "SQL Formatter can't read names that start with dots, such as ..t1 (the server and database left out)." },
+  "tsql/SqlScriptDOM/CreateSynonymStatementTests.sql": { "fails": "check", "why": "SQL Formatter can't read names that start with dots, such as ...t1." },
+  "tsql/SqlScriptDOM/ExpressionTests90.sql": { "fails": "check", "why": "SQL Formatter can't read names that start with a dot, such as .t2::f()." },
+  "tsql/SqlScriptDOM/FromClauseTests90.sql": { "fails": "check", "why": "SQL Formatter can't read names that start with a dot, such as AVG(.st.StandardCost)." },
+  "tsql/SqlScriptDOM/FulltextIndexStatementTests.sql": { "fails": "check", "why": "SQL Formatter can't read names that start with dots, such as ...t1." },
+  "tsql/SqlScriptDOM/InsertStatementTests.sql": { "fails": "check", "why": "SQL Formatter can't read names that start with dots, such as ..t1." },
+  "tsql/SqlScriptDOM/SelectExpressionTests.sql": { "fails": "check", "why": "SQL Formatter can't read names that start with dots, such as ..t1.c1." },
+  "tsql/SqlScriptDOM/ExpressionTests.sql": { "fails": "check", "why": "SQL Formatter can't read ODBC escapes, such as {fn user()}." },
+  "tsql/SqlScriptDOM/FromClauseTests.sql": { "fails": "check", "why": "SQL Formatter can't read ODBC outer-join escapes, such as {oj t1 inner join t2 on …}." },
+  "tsql/SqlScriptDOM/CreateProcedureStatementTests.sql": { "fails": "check", "why": "A money literal with spaces after the sign, -$   10.12, which T-SQL allows and Fair Copy's $ pattern doesn't." },
+  "tsql/SqlScriptDOM/RowsetsInSelectTests.sql": { "fails": "check", "why": "SQL Formatter reads the semicolons inside OPENROWSET('SQLOLEDB', N'seattle1';'manager';'MyPass', …) as ends of statements." },
+  "tsql/SqlScriptDOM/CreateEndpointStatementTests.sql": { "fails": "check", "why": "SQL Formatter can't read an endpoint's IP address written as numbers with spaces between, (1 . 1.1.1 : 10.10.20. 30)." },
+  "tsql/SqlScriptDOM/IPv4AddressTests.sql": { "fails": "check", "why": "SQL Formatter can't read an endpoint's IP address written as numbers with spaces between, (1.2 .3 . 4)." },
+  "tsql/SqlScriptDOM/WhitespaceTests.sql": { "fails": "check", "why": "Tests every control character T-SQL treats as a space, such as U+0001, which SQL Formatter doesn't." }
+}

@@ -1,0 +1,13 @@
+SELECT {
+   Ancestors(
+      [Product].[Product Categories].[Product].[Mountain-100 Silver, 38],2
+      ),
+   Ancestors(
+      [Product].[Product Categories].[Product].[Mountain-100 Silver, 38],1
+      ),
+   Ancestors(
+      [Product].[Product Categories].[Product].[Mountain-100 Silver, 38],0
+      )
+   } ON 0,
+[Measures].[Internet Sales Amount] ON 1
+FROM  [Adventure Works]

@@ -14,6 +14,14 @@ import { problemAt, problemAtLine } from './position.js';
 
 const DIALECTS = { tsql: transactsql, bigquery };
 
+// T-SQL that SQL Formatter's T-SQL doesn't read: $ pseudo-columns ($identity, $rowguid, $node_id, $action), money
+// literals ($23, $1.50), and sizes (5MB, 1GB). As custom parameters, they're kept exactly as written.
+const TSQL_TOKENS = [
+  { regex: String.raw`\$[A-Za-z_][A-Za-z0-9_]*` },
+  { regex: String.raw`\$[0-9]+(?:\.[0-9]+)?` },
+  { regex: String.raw`[0-9]+(?:[kKmMgGtT][bB])` },
+];
+
 export const NOTE = 'Fair Copy finds unclosed parentheses, strings, and comments, and some unfinished statements, such as a CASE with no END. It doesn’t know your tables or columns, or every rule of the language, so SQL that passes here can still fail.';
 
 const REFUSED = 'Fair Copy couldn’t format this without changing more than its spacing, so your text is as you left it.';
@@ -147,24 +155,55 @@ export function tidy(text, dialect) {
   if (dialect === 'bigquery') {
     return text.replace(/\n[ \t]*(with)\n[ \t]*(offset)\b(?:\n[ \t]*(as)\b)?/gi, (_, w, o, a) => ` ${w} ${o}${a ? ` ${a}` : ''}`);
   }
+  // Strings, quoted names, and comments are never touched: only the spaces between them.
+  const shielded = scan(text, dialect).tokens.filter((t) => t.type !== 'space' && t.type !== 'other');
+  const shieldAt = (/** @type {number} */ i) => {
+    let lo = 0;
+    let hi = shielded.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (shielded[mid].end <= i) lo = mid + 1;
+      else if (shielded[mid].start > i) hi = mid - 1;
+      else return shielded[mid];
+    }
+    return null;
+  };
   // A CTE's WITH is followed by its name, so WITH and then a parenthesis is a hint.
-  const hint = /\n[ \t]*(with)\n[ \t]*\(/i;
   let out = '';
-  let rest = text;
-  for (let m = rest.match(hint); m?.index !== undefined; m = rest.match(hint)) {
+  let last = 0;
+  for (const m of text.matchAll(/\n[ \t]*(with)\n[ \t]*\(/gi)) {
+    if (m.index < last || shieldAt(m.index + 1)) continue;
     const open = m.index + m[0].length - 1;
     let depth = 0;
     let close = -1;
-    for (let i = open; i < rest.length && close === -1; i++) {
-      if (rest[i] === '(') depth++;
-      else if (rest[i] === ')' && --depth === 0) close = i;
+    let lineComment = false;
+    for (let i = open; i < text.length && close === -1; i++) {
+      const shield = shieldAt(i);
+      if (shield) {
+        lineComment ||= shield.type === 'line-comment';
+        i = shield.end - 1;
+      } else if (text[i] === '(') depth++;
+      else if (text[i] === ')' && --depth === 0) close = i;
     }
-    if (close === -1) break;
-    const hints = rest.slice(open, close + 1).replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')');
-    out += `${rest.slice(0, m.index)} ${m[1]} ${hints}`;
-    rest = rest.slice(close + 1);
+    // A line comment in the hints needs its line break, so those are left as they are.
+    if (close === -1 || lineComment) continue;
+    let hints = '';
+    for (let i = open; i <= close; i++) {
+      const shield = shieldAt(i);
+      if (shield) {
+        hints += text.slice(i, shield.end);
+        i = shield.end - 1;
+      } else if (/\s/.test(text[i])) {
+        let j = i;
+        while (j <= close && /\s/.test(text[j])) j++;
+        if (hints.at(-1) !== '(' && text[j] !== ')') hints += ' ';
+        i = j - 1;
+      } else hints += text[i];
+    }
+    out += `${text.slice(last, m.index)} ${m[1]} ${hints}`;
+    last = close + 1;
   }
-  return out + rest;
+  return out + text.slice(last);
 }
 
 /**
@@ -199,6 +238,7 @@ function run(text, { lang, indent = 2, keywords = 'preserve' }) {
   try {
     const formatted = formatDialect(text, {
       dialect: DIALECTS[lang],
+      ...(lang === 'tsql' ? { paramTypes: { custom: TSQL_TOKENS } } : {}),
       tabWidth: indent === 'tab' ? 4 : indent,
       useTabs: indent === 'tab',
       keywordCase: keywords,

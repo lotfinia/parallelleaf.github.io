@@ -1,0 +1,7 @@
+SELECT [Measures].[Internet Sales Amount] ON 0,
+NONEMPTY(
+[Customer].[Customer].[Customer].MEMBERS
+, {([Date].[Calendar].[Date].&[20010701], [Measures].[Internet Sales Amount])}
+)
+ON 1
+FROM [Adventure Works]

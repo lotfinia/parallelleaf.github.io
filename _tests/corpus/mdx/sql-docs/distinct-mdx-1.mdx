@@ -1,0 +1,11 @@
+WITH SET MySet AS
+{[Customer].[Customer Geography].[Country].&[Australia],[Customer].[Customer Geography].[Country].&[Australia],
+[Customer].[Customer Geography].[Country].&[Canada],[Customer].[Customer Geography].[Country].&[France],
+[Customer].[Customer Geography].[Country].&[United Kingdom],[Customer].[Customer Geography].[Country].&[United Kingdom]}
+MEMBER MEASURES.SETCOUNT AS
+COUNT(MySet)
+MEMBER MEASURES.SETDISTINCTCOUNT AS
+COUNT(DISTINCT(MySet))
+SELECT {MEASURES.SETCOUNT, MEASURES.SETDISTINCTCOUNT} ON 0,
+DISTINCT(MySet) ON 1
+FROM [Adventure Works]

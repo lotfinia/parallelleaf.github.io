@@ -1,0 +1,10 @@
+SELECT [Measures].[Internet Sales Amount] ON COLUMNS,
+   NON EMPTY (
+   DRILLDOWNLEVEL(
+       {[Customer].[Customer Geography].[Country].[United States],
+           DESCENDANTS(
+             { [Customer].[Customer Geography].[State-Province].[Washington],
+               [Customer].[Customer Geography].[State-Province].[Oregon]},
+               [Customer].[Customer Geography].[City]) } ,
+[Customer].[Customer Geography].[City] ) )  ON ROWS
+FROM [Adventure Works]

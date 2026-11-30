@@ -1,0 +1,24 @@
+WITH
+//Returns 1.#INF when the previous period contains no value
+//but the current period does
+MEMBER MEASURES.[Previous Period Growth With Errors] AS
+([Measures].[Internet Sales Amount]-([Measures].[Internet Sales Amount], [Date].[Date].CURRENTMEMBER.PREVMEMBER))
+/
+([Measures].[Internet Sales Amount], [Date].[Date].CURRENTMEMBER.PREVMEMBER)
+,FORMAT_STRING='PERCENT'
+//Traps division by zero and returns null when the previous period contains
+//no value but the current period does
+MEMBER MEASURES.[Previous Period Growth] AS
+IIF(([Measures].[Internet Sales Amount], [Date].[Date].CURRENTMEMBER.PREVMEMBER)=0,
+NULL,
+([Measures].[Internet Sales Amount]-([Measures].[Internet Sales Amount], [Date].[Date].CURRENTMEMBER.PREVMEMBER))
+/
+([Measures].[Internet Sales Amount], [Date].[Date].CURRENTMEMBER.PREVMEMBER)
+),FORMAT_STRING='PERCENT'
+SELECT {[Measures].[Internet Sales Amount],MEASURES.[Previous Period Growth With Errors], MEASURES.[Previous Period Growth]} ON 0,
+DESCENDANTS(
+[Date].[Calendar].[Calendar Year].&[2004],
+[Date].[Calendar].[Date])
+ON 1
+FROM [Adventure Works]
+WHERE([Product].[Product Categories].[Subcategory].&[26])

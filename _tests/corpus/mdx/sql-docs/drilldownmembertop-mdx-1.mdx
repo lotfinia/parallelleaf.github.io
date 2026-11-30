@@ -1,0 +1,9 @@
+SELECT DrilldownMemberTop   ({[Product].[Product Categories].[All Products],
+[Product].[Product Categories].[Category].Bikes,
+[Product].[Product Categories].[Category].Clothing},
+{[Product].[Product Categories].[Category].Clothing},
+3,
+[Measures].[Reseller Order Quantity])
+ON 0
+FROM [Adventure Works]
+WHERE [Measures].[Reseller Order Quantity]

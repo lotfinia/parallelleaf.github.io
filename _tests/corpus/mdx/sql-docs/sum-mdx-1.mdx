@@ -1,0 +1,8 @@
+WITH MEMBER Measures.x AS SUM
+   ( { [Date].[Calendar Year].&[2001]
+         , [Date].[Calendar Year].&[2002] }
+      , [Measures].[Reseller Sales Amount]
+    )
+SELECT Measures.x ON 0
+,[Product].[Category].Members ON 1
+FROM [Adventure Works]

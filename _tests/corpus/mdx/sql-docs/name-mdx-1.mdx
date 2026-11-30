@@ -1,0 +1,6 @@
+WITH MEMBER Measures.DimensionName AS [Date].Name
+MEMBER Measures.HierarchyName AS [Date].[Calendar].[July 2001].Hierarchy.Name
+MEMBER Measures.LevelName as [Date].[Calendar].[July 2001].Level.Name
+
+SELECT {Measures.DimensionName, Measures.HierarchyName, Measures.LevelName} ON 0
+from [Adventure Works]

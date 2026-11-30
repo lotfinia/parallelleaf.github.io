@@ -1,0 +1,4 @@
+WITH MEMBER MEASURES.LOOKUPCUBEDEMO AS
+LOOKUPCUBE("Adventure Works", "[Measures].[In" + "ternet Sales Amount]")
+SELECT MEASURES.LOOKUPCUBEDEMO  ON 0
+FROM [Adventure Works]

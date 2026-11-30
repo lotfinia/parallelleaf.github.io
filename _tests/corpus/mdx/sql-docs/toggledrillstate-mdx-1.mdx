@@ -1,0 +1,8 @@
+SELECT ToggleDrillState
+   ({[Geography].[Geography].[Country].Members, [Geography].[Geography].[Country].&[United States].Children},
+      {[Geography].[Geography].[Country].[Australia]
+      , [Geography].[Geography].[Country].&[United States]}
+      --, recursive
+      --, include_calc_members
+   ) ON 0
+   FROM [Adventure Works]

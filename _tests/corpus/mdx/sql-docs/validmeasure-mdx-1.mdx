@@ -1,0 +1,4 @@
+WITH MEMBER MEASURES.VTEST AS VALIDMEASURE([Measures].[Sales Amount Quota])
+SELECT {[Measures].[Sales Amount Quota], MEASURES.VTEST} ON 0,
+[Date].[Calendar].MEMBERS ON 1
+FROM [Adventure Works]

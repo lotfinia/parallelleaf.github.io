@@ -1,0 +1,12 @@
+SELECT
+{StrToMember("[Measures].[Inter" + "net Sales Amount]")}
+ON COLUMNS,
+StrToSet("{
+[Product].[Product Categories].[Category].&[3],
+[Product].[Product Categories].[Product].&[477],
+[Product].[Product Categories].[Product].&[788],
+[Product].[Product Categories].[Product].&[708],
+[Product].[Product Categories].[Product].&[711]
+}")
+ON ROWS
+FROM [Adventure Works]

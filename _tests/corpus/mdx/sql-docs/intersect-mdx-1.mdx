@@ -1,0 +1,7 @@
+SELECT
+INTERSECT(
+{[Date].[Calendar Year].&[2001], [Date].[Calendar Year].&[2002],[Date].[Calendar Year].&[2003]}
+, {[Date].[Calendar Year].&[2002],[Date].[Calendar Year].&[2003], [Date].[Calendar Year].&[2004]})
+ON 0
+FROM
+[Adventure Works]

@@ -1,0 +1,4 @@
+WITH MEMBER measures.X AS
+   [Product].[Product Categories].Levels.Count
+Select Measures.X ON 0
+FROM [Adventure Works]

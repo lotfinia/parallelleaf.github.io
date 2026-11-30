@@ -26,7 +26,7 @@ It moved from GitHub Pages on November 29, 2026 ([DEPLOYMENT.md](DEPLOYMENT.md))
     - `_redirects`: old addresses that changed in the move (`/privacy.html` to `/privacy/`)
   - `scripts/`: the Cloudflare build (`ci-build.mjs`) and the checks
 - `wrangler.jsonc`: Cloudflare's config. The site is static files only, with no Worker code.
-- `_tests/`, `_tools/`: Fair Roll's and Fair Copy's tests, Fair Roll's wordlist tool, and the sources of the two social cards. They aren't published.
+- `_tests/`, `_tools/`: Fair Roll's and Fair Copy's tests, Fair Copy's corpus of real code (`_tests/corpus/`) and the tool that rebuilds it, Fair Roll's wordlist tool, and the sources of the two social cards. They aren't published.
 - `_schemes/`: the archive of color schemes from palette rounds, including the site's original green. It isn't published.
 - `DEPLOYMENT.md`: the move from GitHub Pages to Cloudflare, phase by phase.
 
@@ -115,7 +115,7 @@ Fair Copy is the JSON, MDX, Power Query M, T-SQL, and BigQuery checker and forma
 - Like Fair Roll's, the page keeps its own content security policy in a meta tag, with `connect-src 'none'`, and `npm run check:inline` fails if it goes missing.
 - `page.js`: page code. Settings (language, indent, and keyword case) live in the URL fragment. What's pasted is never stored or put in the URL.
 - `worker.js`: does the checking and formatting in a Web Worker, so long files don't freeze the page. Each language's code loads the first time it's chosen. A job that takes over 15 seconds is stopped.
-- `json.js`: strict JSON (RFC 8259) with [jsonc-parser](https://github.com/microsoft/node-jsonc-parser), with `JSON.parse` as a second opinion. Formatting changes whitespace only.
+- `json.js`: strict JSON (RFC 8259) with [jsonc-parser](https://github.com/microsoft/node-jsonc-parser), with `JSON.parse` as a second opinion. Formatting is Fair Copy's own, token by token, and changes whitespace only: jsonc-parser's formatter writes `undefined` into any line indented exactly 200 characters.
 - `mdx.js`: MDX as in Multidimensional Expressions, the query language of Analysis Services cubes (not Markdown with JSX). No library reads it in the browser, so this is Fair Copy's own: a tokenizer that also finds unclosed names, strings, comments, braces, and parentheses; checks that each `SELECT` has `FROM` and a cube, each axis `ON` and an axis, and each `WITH MEMBER` or `SET` an `AS`, and that each `SCOPE` in a script has an `END SCOPE`; and a formatter in SQL Formatter's style, which indents inside `SCOPE` … `END SCOPE`. Keywords, the MDX functions in Microsoft's reference (even after a dot, like `.Members`), and flags like `BDESC` change case with the Keywords setting, which for MDX starts at UPPERCASE (`page.js`, `LANGUAGES`). Formatting only replaces the text if the result has the same tokens, apart from that case.
 - `m.js`: Power Query M, checked and formatted by Microsoft's [Power Query parser and formatter](https://github.com/microsoft/powerquery-language-services), the ones behind its VS Code extension. M is case-sensitive, so the Keywords setting doesn't apply. The same token comparison guards formatting. The parser bundles its error messages in about 40 languages; `astro.config.mjs` leaves all but US English (`template.json`) out of the worker's bundle, which halves it.
 - `sql.js`: T-SQL and BigQuery, formatted by [SQL Formatter](https://github.com/sql-formatter-org/sql-formatter). Checking is limited, and the page says so: Fair Copy's own scan finds unclosed strings, quoted names, comments, and parentheses, and SQL Formatter reports what it can't follow. The same scan guards formatting: only spacing, and keyword case when chosen, may change.
@@ -129,4 +129,4 @@ Download sizes, gzipped, on November 30, 2026: the page's own code is 3 KB, JSON
 cd site && npm test
 ```
 
-Fair Copy's tests are in `_tests/fair-copy.test.mjs`, beside Fair Roll's.
+Fair Copy's tests are in `_tests/fair-copy.test.mjs`, beside Fair Roll's. `_tests/fair-copy-corpus.test.mjs` also runs Fair Copy over about 1,400 files of real code from open-source projects, in `_tests/corpus/`. Valid code must check with no problems and format the same way twice, and JSONTestSuite's invalid files must be rejected. What Fair Copy can't handle yet is in `_tests/corpus/known-gaps.json`, each with a reason, and the test fails if anything else fails or a listed file starts passing. `_tests/corpus/SOURCES.md` says where each file comes from, and `_tools/fair-copy-corpus.py` rebuilds them from the same commits.

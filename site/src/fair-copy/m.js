@@ -54,6 +54,12 @@ function toProblem(text, error) {
   const found = token?.positionStart?.codeUnit;
   const offset = typeof found === 'number' ? found : (inner.graphemePosition?.codeUnit ?? text.trimEnd().length);
 
+  // A whole expression was read, and more follows it: "Finished parsing but more tokens remain".
+  const unused = inner.firstUnusedToken;
+  if (typeof unused?.positionStart?.codeUnit === 'number') {
+    return problemAt(text, unused.positionStart.codeUnit, `Expected the end of the query, but found “${unused.data}”. A query is one expression, such as a let … in.`);
+  }
+
   if (inner.graphemePosition && UNCLOSED[inner.kind]) return problemAt(text, offset, UNCLOSED[inner.kind]);
   if (inner.kind === 'LetExpression' || inner.kind === 'DanglingComma') {
     const comma = commaBefore(text, offset);

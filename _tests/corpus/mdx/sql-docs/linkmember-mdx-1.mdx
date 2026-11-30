@@ -1,0 +1,8 @@
+SELECT  Hierarchize
+   (Ascendants
+      (LinkMember
+         ([Date].[Date].[July 1, 2002], [Date].[Calendar]
+         )
+       )
+    ) ON 0
+FROM [Adventure Works]

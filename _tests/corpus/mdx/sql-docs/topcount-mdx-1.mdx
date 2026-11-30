@@ -1,0 +1,4 @@
+SELECT [Measures].[Internet Sales Amount] ON 0,
+TOPCOUNT([Date].[Date].[Date].MEMBERS, 10, [Measures].[Internet Sales Amount])
+ON 1
+FROM [Adventure Works]

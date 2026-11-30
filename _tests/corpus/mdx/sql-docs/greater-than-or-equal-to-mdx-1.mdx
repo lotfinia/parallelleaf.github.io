@@ -1,0 +1,14 @@
+-- This query returns the gross profit margin (GPM)
+-- for Australia where the GPM is greater than or equal to 50%.
+With Member [Measures].[HighGPM] as
+  IIF(
+      [Measures].[Gross Profit Margin] >= .5,
+      [Measures].[Gross Profit Margin],
+      null)
+SELECT
+    NON EMPTY [Sales Territory].[Sales Territory Country].[Australia] ON 0,
+    NON EMPTY [Product].[Category].Members ON 1
+FROM
+    [Adventure Works]
+WHERE
+    ([Measures].[HighGPM])

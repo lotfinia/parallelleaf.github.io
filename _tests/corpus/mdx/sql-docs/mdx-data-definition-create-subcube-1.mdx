@@ -1,0 +1,6 @@
+CREATE SUBCUBE [Adventure Works] AS
+   SELECT [Geography].[Country].&[Canada] ON 0
+   FROM [Adventure Works]
+
+SELECT [Geography].[Country].[Country].MEMBERS ON 0
+   FROM [Adventure Works]

@@ -1,0 +1,5 @@
+SELECT [Measures].[Internet Sales Amount] ON 0,
+EXISTS(
+[Customer].[Customer].[Customer].MEMBERS
+, , "Internet Sales") ON 1
+FROM [Adventure Works]

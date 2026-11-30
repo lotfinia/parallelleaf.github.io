@@ -1,0 +1,13 @@
+SELECT
+   { KPIValue("Channel Revenue"),
+     KPIGoal("Channel Revenue"),
+     KPIStatus("Channel Revenue"),
+     KPITrend("Channel Revenue")
+   } ON Columns,
+Descendants
+   ( { [Date].[Fiscal].[Fiscal Year].&[2002],
+       [Date].[Fiscal].[Fiscal Year].&[2003],
+       [Date].[Fiscal].[Fiscal Year].&[2004]
+     }, [Date].[Fiscal].[Fiscal Quarter]
+   ) ON Rows
+FROM [Adventure Works]

@@ -1,0 +1,29 @@
+WITH MEMBER [Measures].[PrdTies] AS Count
+   (Filter
+      (Order
+        (NonEmpty
+          ([Product].[Product].[Product].Members
+          , {[Measures].[Reseller Order Quantity]}
+          )
+       , [Measures].[Reseller Order Quantity]
+       , BDESC
+       ) AS OrdPrds
+    , NOT((OrdPrds.CurrentOrdinal < OrdPrds.Count
+       AND [Measures].[Reseller Order Quantity] =
+          ( [Measures].[Reseller Order Quantity]
+            , OrdPrds.Item
+               (OrdPrds.CurrentOrdinal
+               )
+            )
+         )
+         OR (OrdPrds.CurrentOrdinal > 1
+            AND [Measures].[Reseller Order Quantity] =
+               ([Measures].[Reseller Order Quantity]
+               , OrdPrds.Item
+                  (OrdPrds.CurrentOrdinal-2)
+                )
+             )
+          ))
+       )
+SELECT {[Measures].[PrdTies]} ON 0
+FROM [Adventure Works]

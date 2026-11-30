@@ -1,0 +1,8 @@
+// This query shows the quantity of orders for all product categories
+// with the exception of Components.
+SELECT
+   [Measures].[Order Quantity] ON COLUMNS,
+   [Product].[Product Categories].[All].Children
+   - [Product].[Product Categories].[Components] ON ROWS
+FROM
+    [Adventure Works]

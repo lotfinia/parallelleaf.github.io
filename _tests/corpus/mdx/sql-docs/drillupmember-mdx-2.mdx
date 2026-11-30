@@ -1,0 +1,11 @@
+SELECT DrillUpMember (
+ {  [Geography].[Geography].[Country].[Canada]
+   ,[Geography].[Geography].[Country].[United States]
+   ,[Geography].[Geography].[State-Province].[Colorado]
+   ,[Geography].[Geography].[State-Province].[Alberta]
+   ,[Geography].[Geography].[State-Province].[Brunswick]
+ }
+ , {[Geography].[Geography].[Country].[Canada]}
+ )
+ON 0
+FROM [Adventure Works]

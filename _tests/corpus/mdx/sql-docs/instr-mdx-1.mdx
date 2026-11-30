@@ -1,0 +1,29 @@
+with
+    member [Date].[Date].[Results] as "Results"
+    member measures.[lowercase found in lowercase string] as InStr( "abcdefghijklmnñopqrstuvwxyz", "o")
+    member measures.[uppercase found in lowercase string] as InStr( "abcdefghijklmnñopqrstuvwxyz", "O")
+    member measures.[searched string is empty]            as InStr( "", "o")
+    member measures.[searched string is null]             as iif(IsError(InStr( null, "o")), "Is Error", iif(IsNull(InStr( null, "o")), "Is Null","Is undefined"))
+    member measures.[search string is empty]              as InStr( "abcdefghijklmnñopqrstuvwxyz", "")
+    member measures.[search string is empty start 10]     as InStr(10, "abcdefghijklmnñopqrstuvwxyz", "")
+    member measures.[search string is null]               as iif(IsError(InStr( null, "o")), "Is Error", iif(IsNull(InStr( null, "o")), "Is Null","Is undefined"))
+    member measures.[found from start 10]                 as InStr( 10, "abcdefghijklmnñopqrstuvwxyz", "o")
+    member measures.[NOT found from start 17]             as InStr( 17, "abcdefghijklmnñopqrstuvwxyz", "o")
+    member measures.[NULL start]                          as iif(IsError(InStr( null, "abcdefghijklmnñopqrstuvwxyz", "o")), "Is Error", iif(IsNull(InStr( null, "abcdefghijklmnñopqrstuvwxyz", "o")), "Is Null","Is undefined"))
+    member measures.[start greater than searched length]  as InStr( 170, "abcdefghijklmnñopqrstuvwxyz", "o")
+
+select  [Results] on columns,
+       { measures.[lowercase found in lowercase string]
+       , measures.[uppercase found in lowercase string]
+       , measures.[searched string is empty]
+       , measures.[searched string is null]
+       , measures.[search string is empty]
+       , measures.[search string is empty start 10]
+       , measures.[search string is null]
+       , measures.[found from start 10]
+       , measures.[NOT found from start 17]
+       , measures.[NULL start]
+       , measures.[start greater than searched length]
+       } on rows
+
+from [Adventure Works]

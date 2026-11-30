@@ -1,0 +1,4 @@
+CREATE SUBCUBE [Adventure Works] AS
+NON VISUAL (Select {[Category].Accessories, [Category].Clothing} on 0,
+{[Business Type].[Value Added Reseller], [Business Type].[Warehouse]} on 1
+from [Adventure Works])

@@ -1,0 +1,9 @@
+SELECT Tail
+   (Order
+      ([Product].[Product Categories].[SubCategory].members
+         ,[Measures].[Reseller Gross Profit]
+         ,BASC
+      )
+   ,5
+   ) ON 0
+FROM [Adventure Works]

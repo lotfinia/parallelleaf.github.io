@@ -1,0 +1,7 @@
+WITH MEMBER Measures.x AS SUM
+   (
+      MTD([Date].[Calendar].[Date].[July 20, 2002])
+     , [Measures].[Internet Freight Cost]
+     )
+SELECT Measures.x ON 0
+FROM [Adventure Works]

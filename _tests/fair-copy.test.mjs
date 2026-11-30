@@ -58,6 +58,15 @@ test('JSON: formatting indents as chosen and changes nothing else', () => {
   assert.equal(json.format('  [1,2]  ', { indent: 'tab' }).text, '[\n\t1,\n\t2\n]');
 });
 
+test('JSON: deep nesting formats at any indent, and too deep to read is a problem, not a crash', () => {
+  // jsonc-parser's own formatter wrote "undefined" into lines indented exactly 200 characters.
+  const deep = '['.repeat(60) + '1' + ']'.repeat(60);
+  const text = /** @type {string} */ (json.format(deep, { indent: 4 }).text);
+  assert.ok(!text.includes('undefined'));
+  assert.equal(JSON.stringify(JSON.parse(text)), JSON.stringify(JSON.parse(deep)));
+  assert.match(found(json.check('['.repeat(100000)))[0], /^1:1 This is nested too deeply/);
+});
+
 test('JSON: invalid JSON isn’t formatted', () => {
   const result = json.format('{"a": 1,}', { indent: 2 });
   assert.equal(result.text, undefined);
@@ -270,6 +279,10 @@ test('M: formatting twice changes nothing more', async () => {
   assert.equal((await m.format(once, { indent: 2 })).text, once);
 });
 
+test('M: text after a whole expression is pointed out where it starts', async () => {
+  assert.deepEqual(await mFound('Replace with the M query'), ['1:9 Expected the end of the query, but found “with”. A query is one expression, such as a let … in.']);
+});
+
 test('M: invalid M isn’t formatted', async () => {
   const result = await m.format('let x = 1, in x', { indent: 2 });
   assert.equal(result.text, undefined);
@@ -331,6 +344,20 @@ test('SQL: T-SQL table hints and BigQuery’s WITH OFFSET stay beside what they 
     'with\n  cte as (\n    select\n      1 as a\n  )\nselect\n  a\nfrom\n  cte');
   assert.equal(format('select x, off from unnest([1, 2]) as x with offset as off', 'bigquery'),
     'select\n  x,\n  off\nfrom\n  unnest ([1, 2]) as x with offset as off');
+});
+
+test('SQL: T-SQL’s $ pseudo-columns, money, and sizes are read and kept as written', () => {
+  assert.deepEqual(tsql('SELECT $identity, $rowguid FROM t WHERE CONTAINS(($identity), @a)'), []);
+  assert.equal(sql.format('select cast($23.50 as money), $action from t', { lang: 'tsql' }).text,
+    'select\n  cast($23.50 as money),\n  $action\nfrom\n  t');
+  assert.equal(sql.format('create database d1 (maxsize=1gb, size = 5MB)', { lang: 'tsql' }).text, 'create database d1 (maxsize = 1gb, size = 5MB)');
+});
+
+test('SQL: joining table hints back up never changes strings or comments inside them', () => {
+  const text = "CREATE EXTERNAL TABLE t (c int) WITH (LOCATION = 'a', TABLE_OPTIONS = N'{\"x\":\n[1]\n}')";
+  const result = sql.format(text, { lang: 'tsql' });
+  assert.equal(result.refused, undefined);
+  assert.match(/** @type {string} */ (result.text), /N'\{"x":\n\[1\]\n\}'/);
 });
 
 test('SQL: SQL with a problem isn’t formatted', () => {

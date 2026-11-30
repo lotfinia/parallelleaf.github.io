@@ -1,0 +1,12 @@
+WITH
+MEMBER MEASURES.ORDEMO AS
+IIF(
+([Customer].[Gender].CURRENTMEMBER IS [Customer].[Gender].&[M])
+OR
+([Customer].[Marital Status].CURRENTMEMBER IS [Customer].[Marital Status].&[M]),
+"MARRIED OR MALE",
+"UNMARRIED OR FEMALE")
+SELECT [Customer].[Gender].[Gender].MEMBERS ON 0,
+[Customer].[Marital Status].[Marital Status].MEMBERS ON 1
+FROM [Adventure Works]
+WHERE(MEASURES.ORDEMO)

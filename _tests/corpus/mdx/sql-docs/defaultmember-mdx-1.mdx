@@ -1,0 +1,4 @@
+WITH MEMBER Measures.x AS
+   [Destination Currency].[Destination Currency].DefaultMember.Name
+SELECT Measures.x ON 0
+FROM [Adventure Works]
