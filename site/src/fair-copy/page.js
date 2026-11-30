@@ -4,7 +4,8 @@
 
 const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 
-// `partial`: Fair Copy can't fully check the language, so a clean check says "No problems found", not "Valid".
+// `partial`: Fair Copy can't fully check the language, so a clean check isn't a verdict: it says "No basic problems
+// found", in the page's own color rather than the green of "Valid JSON", with a line on what it can't see.
 // Those languages also have keywords whose case can be changed. `keywords` is that case until someone picks one:
 // MDX capitalizes its keywords and function names, and SQL keeps them as written.
 const LANGUAGES = {
@@ -27,6 +28,7 @@ const code = /** @type {HTMLTextAreaElement} */ ($('code'));
 const report = $('report');
 const copyButton = $('copy');
 const undoButton = $('undo');
+const gutter = $('gutter');
 
 let settings = { ...DEFAULTS };
 let worker = /** @type {Worker | null} */ (null);
@@ -38,6 +40,9 @@ let replacing = false;
 let recheckTimer = 0;
 let copyTimer = 0;
 let busyTimer = 0;
+// The text box holds the result of a Format, so changing Indent or Keywords formats it again.
+let formatted = false;
+let lineCount = 1;
 
 const lang = () => LANGUAGES[/** @type {keyof typeof LANGUAGES} */ (settings.lang)];
 const keywordCase = () => settings.keywords || lang().keywords;
@@ -130,15 +135,30 @@ function hideReport() {
 }
 
 /**
- * @param {{ state: 'ok' | 'problems' | 'stopped' | 'busy', title: string, text?: string, problems?: any[], more?: number }} r
+ * `checked` is a clean check of a language Fair Copy can't fully check: not a problem, and not a verdict either.
+ * `more` links to the page's list of what each check covers.
+ * @param {{ state: 'ok' | 'checked' | 'empty' | 'problems' | 'stopped' | 'busy', title: string, text?: string, problems?: any[], more?: number, explain?: boolean }} r
  */
-function showReport({ state, title, text = '', problems = [], more = 0 }) {
+function showReport({ state, title, text = '', problems = [], more = 0, explain = false }) {
   clearTimeout(busyTimer);
   report.hidden = false;
   report.dataset.state = state;
   $('report-title').textContent = title;
   const paragraph = $('report-text');
   paragraph.textContent = text;
+  if (explain) {
+    const link = document.createElement('a');
+    link.href = '#what-it-checks';
+    link.textContent = 'What it checks';
+    // The address after the # holds the settings, so this scrolls without changing it.
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const heading = $('what-it-checks');
+      heading.scrollIntoView({ block: 'start' });
+      heading.focus({ preventScroll: true });
+    });
+    paragraph.append(' ', link);
+  }
   paragraph.hidden = !text;
   const list = $('problems');
   list.replaceChildren(...problems.map((problem) => {
@@ -163,10 +183,22 @@ function showReport({ state, title, text = '', problems = [], more = 0 }) {
   after.hidden = !more;
 }
 
-/** Puts the cursor at a problem and scrolls it into view. */
+/** Where the problem at an offset ends: the rest of its word, or one character. */
+function problemEnd(offset) {
+  const word = /^[\p{L}\p{N}_$#@]+/u.exec(code.value.slice(offset, offset + 200));
+  if (word) return offset + word[0].length;
+  return offset < code.value.length && code.value[offset] !== '\n' ? offset + 1 : offset;
+}
+
+/** Selects the problem, so it's visible as well as where the cursor is, and scrolls it into view. */
 function goTo(offset, line) {
   code.focus();
-  code.setSelectionRange(offset, offset);
+  let start = offset;
+  let end = problemEnd(offset);
+  // A problem at the very end of a line or the text, such as a missing bracket: select the character before it.
+  if (end === start && start > 0 && code.value[start - 1] !== '\n') start -= 1;
+  if (end === offset && start < offset) end = offset;
+  code.setSelectionRange(start, end);
   const lineHeight = parseFloat(getComputedStyle(code).lineHeight) || 24;
   const top = (line - 1) * lineHeight;
   if (top < code.scrollTop || top > code.scrollTop + code.clientHeight - 2 * lineHeight) {
@@ -180,6 +212,23 @@ function showProblems(result) {
   const first = result.problems[0];
   showReport({ state: 'problems', title: plural(total, 'problem', 'problems'), problems: result.problems, more: result.more });
   return `${plural(total, 'problem', 'problems')}. Line ${first.line}, column ${first.column}: ${first.message}`;
+}
+
+/* Line numbers */
+
+function updateLines() {
+  let count = 1;
+  for (let i = code.value.indexOf('\n'); i !== -1; i = code.value.indexOf('\n', i + 1)) count++;
+  if (count !== lineCount || gutter.textContent === '') {
+    lineCount = count;
+    gutter.textContent = Array.from({ length: count }, (_, i) => i + 1).join('\n');
+    gutter.parentElement.style.setProperty('--digits', String(String(count).length));
+  }
+  syncGutter();
+}
+
+function syncGutter() {
+  gutter.style.transform = `translateY(${-code.scrollTop}px)`;
 }
 
 /** Replaces the text, keeping the browser's own undo where it can, and leaves focus where it was. */
@@ -199,6 +248,7 @@ function replaceText(text) {
   code.scrollLeft = 0;
   if (focused && focused !== code) focused.focus();
   updateCopy();
+  updateLines();
 }
 
 /* Checking and formatting */
@@ -215,7 +265,7 @@ async function run(action, { quiet = false } = {}) {
   if (!text.trim()) {
     if (quiet) hideReport();
     else {
-      showReport({ state: 'problems', title: `Nothing to ${action}`, text: `Paste some ${name} first.` });
+      showReport({ state: 'empty', title: `Nothing to ${action}`, text: `Paste some ${name} first.` });
       say(`Nothing to ${action}. Paste some ${name} first.`);
     }
     return;
@@ -241,24 +291,34 @@ async function run(action, { quiet = false } = {}) {
   clearTimeout(busyTimer);
 
   let announcement;
+  formatted = false;
+  // What formatting may change, for a language Fair Copy can't fully check: it can't vouch for the code itself.
+  const changed = keywordCase() === 'preserve' || settings.lang === 'm' ? 'the layout' : 'the layout and keyword case';
   if (result.problems.length) {
     announcement = showProblems(result);
   } else if (result.refused) {
     showReport({ state: 'stopped', title: 'Not formatted', text: result.refused });
     announcement = `Not formatted. ${result.refused}`;
   } else if (action === 'check') {
-    const title = partial ? 'No problems found' : `Valid ${name}`;
-    showReport({ state: 'ok', title, text: result.note });
-    announcement = title;
+    if (partial) {
+      showReport({ state: 'checked', title: 'No basic problems found', text: result.note, explain: true });
+      announcement = `No basic problems found. ${result.note ?? ''}`;
+    } else {
+      showReport({ state: 'ok', title: `Valid ${name}` });
+      announcement = `Valid ${name}.`;
+    }
   } else if (result.text === text) {
-    const detail = result.note ?? `It’s valid ${name}, and formatting it changes nothing.`;
-    showReport({ state: 'ok', title: 'Already formatted', text: detail });
+    formatted = true;
+    if (partial) showReport({ state: 'checked', title: 'Already formatted', text: 'Formatting it changes nothing.' });
+    else showReport({ state: 'ok', title: 'Already formatted', text: `It’s valid ${name}, and formatting it changes nothing.` });
     announcement = 'Already formatted.';
   } else {
-    original = text;
+    formatted = true;
+    // Formatting again after a change of Indent or Keywords keeps the text from before the first Format for Undo.
+    if (original === null) original = text;
     replaceText(result.text);
     undoButton.hidden = false;
-    showReport({ state: 'ok', title: 'Formatted', text: result.note ?? `It’s valid ${name}.` });
+    showReport({ state: 'ok', title: 'Formatted', text: partial ? `Only ${changed} changed.` : `It’s valid ${name}.` });
     announcement = 'Formatted.';
   }
   if (!quiet) say(announcement);
@@ -316,17 +376,24 @@ for (const radio of document.querySelectorAll('input[name="lang"]')) {
     // A report about another language no longer applies.
     latest++;
     hideReport();
+    formatted = false;
     original = null;
     undoButton.hidden = true;
     ask('load').catch(() => {});
   });
 }
-$('indent').addEventListener('change', () => { settings.indent = $('indent').value; onSettingsChanged(); });
-$('keywords').addEventListener('change', () => { settings.keywords = $('keywords').value; onSettingsChanged(); });
+/** After a Format, a new Indent or Keywords setting applies to the text straight away. Undo still goes back to the start. */
+function reformat() {
+  if (formatted && !report.hidden) run('format');
+}
+$('indent').addEventListener('change', () => { settings.indent = $('indent').value; onSettingsChanged(); reformat(); });
+$('keywords').addEventListener('change', () => { settings.keywords = $('keywords').value; onSettingsChanged(); reformat(); });
 $('options').addEventListener('submit', (event) => event.preventDefault());
 
 code.addEventListener('input', () => {
+  updateLines();
   if (replacing) return;
+  formatted = false;
   original = null;
   undoButton.hidden = true;
   resetCopyButton();
@@ -339,6 +406,7 @@ code.addEventListener('input', () => {
 $('format').addEventListener('click', () => run('format'));
 $('check').addEventListener('click', () => run('check'));
 copyButton.addEventListener('click', copy);
+code.addEventListener('scroll', syncGutter, { passive: true });
 undoButton.addEventListener('click', undo);
 
 window.addEventListener('hashchange', () => {
@@ -350,6 +418,7 @@ window.addEventListener('hashchange', () => {
 settings = readFragment();
 showSettings();
 updateCopy();
+updateLines();
 copier.hidden = false;
 // Load the chosen language's code now, so the first check is quick.
 ask('load').catch(() => {});

@@ -40,12 +40,44 @@ import Base from '../../layouts/Base.astro';
 
       <div class="editor">
         <label class="visually-hidden" for="code" id="code-label">JSON to check or format</label>
-        <textarea class="code" id="code" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" translate="no" placeholder="Paste JSON here"></textarea>
-        <div class="actions">
-          <button type="button" class="button primary" id="format">Format</button>
-          <button type="button" class="button" id="check">Check</button>
-          <button type="button" class="button" id="copy">Copy</button>
-          <button type="button" class="link" id="undo" hidden>Undo formatting</button>
+        <!-- The line numbers sit beside the text box and scroll with it. Lines don't wrap, so they always match. -->
+        <div class="code-box">
+          <div class="gutter" aria-hidden="true"><pre id="gutter">1</pre></div>
+          <textarea class="code" id="code" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" translate="no" placeholder="Paste JSON here"></textarea>
+        </div>
+        <div class="toolbar">
+          <div class="actions">
+            <button type="button" class="button primary" id="format">Format</button>
+            <button type="button" class="button" id="check">Check</button>
+            <button type="button" class="button" id="copy">Copy</button>
+            <button type="button" class="link" id="undo" hidden>Undo formatting</button>
+          </div>
+          <!-- Beside Format, because they shape what it does. Changing one after formatting formats again. -->
+          <form class="options" id="options" autocomplete="off">
+            <fieldset>
+              <legend class="visually-hidden">Formatting</legend>
+              <div class="field" id="indent-field">
+                <label for="indent">Indent</label>
+                <span class="select">
+                  <select id="indent" name="indent">
+                    <option value="2">2 spaces</option>
+                    <option value="4">4 spaces</option>
+                    <option value="tab">Tabs</option>
+                  </select>
+                </span>
+              </div>
+              <div class="field" id="keywords-field" hidden>
+                <label for="keywords">Keywords</label>
+                <span class="select">
+                  <select id="keywords" name="keywords">
+                    <option value="preserve">As written</option>
+                    <option value="upper">UPPERCASE</option>
+                    <option value="lower">lowercase</option>
+                  </select>
+                </span>
+              </div>
+            </fieldset>
+          </form>
         </div>
       </div>
 
@@ -56,36 +88,10 @@ import Base from '../../layouts/Base.astro';
         <p class="report-more" id="report-more" hidden></p>
       </section>
       <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
-
-      <form class="options" id="options" autocomplete="off">
-        <fieldset>
-          <legend>Formatting</legend>
-          <div class="field" id="indent-field">
-            <label for="indent">Indent</label>
-            <span class="select">
-              <select id="indent" name="indent">
-                <option value="2">2 spaces</option>
-                <option value="4">4 spaces</option>
-                <option value="tab">Tabs</option>
-              </select>
-            </span>
-          </div>
-          <div class="field" id="keywords-field" hidden>
-            <label for="keywords">Keywords</label>
-            <span class="select">
-              <select id="keywords" name="keywords">
-                <option value="preserve">As written</option>
-                <option value="upper">UPPERCASE</option>
-                <option value="lower">lowercase</option>
-              </select>
-            </span>
-          </div>
-        </fieldset>
-      </form>
     </div>
 
     <section class="explainer">
-      <h2>What it checks</h2>
+      <h2 id="what-it-checks" tabindex="-1">What it checks</h2>
       <p><strong>JSON</strong> is checked strictly, as the standard (<a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>) defines it: strings in double quotes, and no comments or trailing commas. Your browser’s own JSON reader has to agree before Fair Copy calls it valid.</p>
       <p><strong>MDX</strong> here means Multidimensional Expressions, the query language of Analysis Services cubes. Fair Copy finds unclosed <code>[names]</code>, strings, and comments, and unmatched braces and parentheses. It also checks each query’s shape: a <code>SELECT</code> needs <code>FROM</code> and a cube, each axis needs <code>ON</code> and an axis, such as <code>COLUMNS</code> or <code>0</code>, and each <code>WITH MEMBER</code> or <code>SET</code> needs <code>AS</code>. In scripts, each <code>SCOPE</code> needs an <code>END SCOPE</code>. It doesn’t know your cube’s dimensions and measures, or every MDX function.</p>
       <p><strong>Power Query M</strong> is read by Microsoft’s open-source M parser, the one behind the Power Query extension for Visual Studio Code. It doesn’t know your data sources, tables, or columns, and nothing is run.</p>

@@ -15,7 +15,8 @@ import { problemAt } from './position.js';
 /** @typedef {{ type: 'group', open: Token, close: Token, items: Item[] }} Group */
 /** @typedef {Token | Group} Item */
 
-export const NOTE = 'Fair Copy finds unclosed names, strings, comments, braces, and parentheses; queries missing a FROM, an axis’s ON, or a calculated member’s AS; and a SCOPE with no END SCOPE. It doesn’t know your cube’s dimensions and measures, or every MDX function, so a query that passes here can still fail.';
+// One line, shown under a clean check. The page adds a link to the full list of what's checked.
+export const NOTE = 'A basic check: it doesn’t know your cube’s dimensions and measures, or every MDX function, so a query that passes here can still fail.';
 
 const REFUSED = 'Fair Copy couldn’t format this without changing more than its spacing, so your text is as you left it.';
 

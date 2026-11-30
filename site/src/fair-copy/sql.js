@@ -22,7 +22,8 @@ const TSQL_TOKENS = [
   { regex: String.raw`[0-9]+(?:[kKmMgGtT][bB])` },
 ];
 
-export const NOTE = 'Fair Copy finds unclosed parentheses, strings, and comments, and some unfinished statements, such as a CASE with no END. It doesn’t know your tables or columns, or every rule of the language, so SQL that passes here can still fail.';
+// One line, shown under a clean check. The page adds a link to the full list of what's checked.
+export const NOTE = 'A basic check: it doesn’t know your tables or columns, or every rule of the language, so SQL that passes here can still fail.';
 
 const REFUSED = 'Fair Copy couldn’t format this without changing more than its spacing, so your text is as you left it.';
 
