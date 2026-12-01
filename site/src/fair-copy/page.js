@@ -48,6 +48,11 @@ let lineCount = 1;
 let edited = false;
 // "Keep this language" was chosen: no more suggestions until the box is emptied or the language changes.
 let kept = false;
+// Whether the last Format went through the browser's own undo history (it does unless the text is very long).
+let nativeHistory = false;
+// The Format just undone, for Redo: the text from before it and the formatted text.
+let formattedText = '';
+let redoable = /** @type {{ before: string, after: string } | null} */ (null);
 let guessTimer = 0;
 // The largest file Open a file or a drop reads. Bigger ones are slow to check, and are rarely code.
 const FILE_LIMIT = 20 * 1024 * 1024;
@@ -257,6 +262,7 @@ function replaceText(text) {
     try { done = document.execCommand('insertText', false, text) && code.value === text; } catch { done = false; }
   }
   if (!done) code.value = text;
+  nativeHistory = done;
   replacing = false;
   code.setSelectionRange(0, 0);
   code.scrollTop = 0;
@@ -347,7 +353,9 @@ async function run(action, { quiet = false } = {}) {
     // After edits, a new Format starts afresh from the edited text.
     if (original === null || edited) original = text;
     edited = false;
+    redoable = null;
     replaceText(result.text);
+    formattedText = result.text;
     showUndo();
     showReport({ state: 'ok', title: 'Formatted', text: partial ? `Only ${changed} changed.` : `It’s valid ${name}.` });
     announcement = 'Formatted.';
@@ -362,15 +370,60 @@ function showUndo() {
   undoButton.textContent = edited ? 'Undo formatting and later edits' : 'Undo formatting';
 }
 
-function undo() {
-  if (original === null) return;
-  replaceText(original);
+/** After the text went back to before a Format, by Undo formatting or by the browser's own undo. */
+function undone(before, after) {
+  redoable = { before, after };
   original = null;
   edited = false;
   showUndo();
   hideReport();
-  $('format').focus();
   say('Formatting undone.');
+}
+
+function redone() {
+  if (!redoable) return;
+  original = redoable.before;
+  redoable = null;
+  edited = false;
+  showUndo();
+  say('Formatting redone.');
+}
+
+/** Undo formatting: through the browser's own history when it can, so Redo works there too. */
+function undo() {
+  if (original === null) return;
+  const before = original;
+  const after = code.value;
+  const focused = /** @type {HTMLElement | null} */ (document.activeElement);
+  if (nativeHistory && !edited) {
+    code.focus();
+    try { document.execCommand('undo'); } catch { /* falls through to replacing the text */ }
+    if (code.value === before) {
+      if (focused && focused !== code && focused !== undoButton) focused.focus();
+      else $('format').focus();
+      return;
+    }
+  }
+  replaceText(before);
+  // A replaced text can't be redone through the browser, so Redo puts the formatted text back itself.
+  nativeHistory = false;
+  undone(before, after);
+  if (!focused || focused === undoButton) $('format').focus();
+}
+
+function redo() {
+  if (!redoable) return false;
+  const { after } = redoable;
+  if (nativeHistory) {
+    const focused = /** @type {HTMLElement | null} */ (document.activeElement);
+    code.focus();
+    try { document.execCommand('redo'); } catch { /* falls through */ }
+    if (focused && focused !== code) focused.focus();
+    if (code.value === after) return true;
+  }
+  replaceText(after);
+  redone();
+  return true;
 }
 
 /* Copy */
@@ -421,6 +474,7 @@ for (const radio of document.querySelectorAll('input[name="lang"]')) {
     formatted = false;
     original = null;
     edited = false;
+    redoable = null;
     showUndo();
     ask('load').catch(() => {});
   });
@@ -436,6 +490,21 @@ $('options').addEventListener('submit', (event) => event.preventDefault());
 code.addEventListener('input', (event) => {
   updateLines();
   if (replacing) return;
+  // The browser's own undo and redo, Command-Z in the text box, can take back a Format or put it back.
+  const kind = /** @type {InputEvent} */ (event).inputType;
+  if (kind === 'historyUndo' && original !== null && code.value === original) {
+    undone(original, formattedText);
+    resetCopyButton();
+    updateCopy();
+    return;
+  }
+  if (kind === 'historyRedo' && redoable && code.value === redoable.after) {
+    redone();
+    resetCopyButton();
+    updateCopy();
+    return;
+  }
+  if (kind !== 'historyUndo' && kind !== 'historyRedo') redoable = null;
   formatted = false;
   // Undo formatting stays, and now also takes back these edits.
   if (original !== null && !edited) {
@@ -459,16 +528,47 @@ code.addEventListener('input', (event) => {
 $('format').addEventListener('click', () => run('format'));
 $('check').addEventListener('click', () => run('check'));
 
-/* Keyboard: Command or Control and Return formats, with Shift it checks. */
+/* Keyboard: Command or Control and Return formats, with Shift it checks; Z undoes and redoes. */
 
 $('shortcut-hint').textContent = APPLE
-  ? 'Press Command-Return to format, or Shift-Command-Return to check.'
-  : 'Press Control-Enter to format, or Shift-Control-Enter to check.';
+  ? 'Command-Return formats and Shift-Command-Return checks. Command-Z undoes, and Shift-Command-Z redoes.'
+  : 'Control-Enter formats and Shift-Control-Enter checks. Control-Z undoes, and Control-Y redoes.';
 copier.addEventListener('keydown', (event) => {
-  if (event.key !== 'Enter' || !(APPLE ? event.metaKey : event.ctrlKey) || event.altKey || event.isComposing) return;
-  event.preventDefault();
-  run(event.shiftKey ? 'check' : 'format');
+  if (!(APPLE ? event.metaKey : event.ctrlKey) || event.altKey || event.isComposing) return;
+  const key = event.key.toLowerCase();
+  if (key === 'enter') {
+    event.preventDefault();
+    run(event.shiftKey ? 'check' : 'format');
+    return;
+  }
+  // Command-Z and Shift-Command-Z (Control-Z, and Control-Shift-Z or Control-Y, elsewhere) undo and redo the text,
+  // a Format included, wherever focus is in the tool. In the text box the browser's own history does it, unless a
+  // very long text was formatted without it.
+  const isUndo = key === 'z' && !event.shiftKey;
+  const isRedo = (key === 'z' && event.shiftKey) || (!APPLE && key === 'y' && !event.shiftKey);
+  if (!isUndo && !isRedo) return;
+  const inBox = event.target === code;
+  if (isUndo) {
+    // After edits, the shortcut takes back the last edit, as anywhere else; the Undo formatting button still
+    // takes back everything since the Format.
+    if (inBox && (nativeHistory || original === null || edited)) return;
+    event.preventDefault();
+    if (original !== null && !edited) undo();
+    else historyStep('undo');
+  } else {
+    if (inBox && (nativeHistory || !redoable)) return;
+    event.preventDefault();
+    if (!redo()) historyStep('redo');
+  }
 });
+
+/** Steps the text box's own history from outside it, keeping focus where it was. */
+function historyStep(/** @type {'undo' | 'redo'} */ step) {
+  const focused = /** @type {HTMLElement | null} */ (document.activeElement);
+  code.focus();
+  try { document.execCommand(step); } catch { /* nothing to step */ }
+  if (focused && focused !== code) focused.focus();
+}
 
 /* Which language the text looks like, after a paste, an open, a pause in typing, or a Format or Check. A
    suggestion only: switching is up to the visitor. */
@@ -547,6 +647,7 @@ async function load(file) {
   }
   original = null;
   edited = false;
+  redoable = null;
   showUndo();
   replaceText(text);
   suggest();
