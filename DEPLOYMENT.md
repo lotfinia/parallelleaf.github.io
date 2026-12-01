@@ -24,7 +24,7 @@ Mail is Fastmail: MX `us1`/`us2-smtp.messagingengine.com`, SPF, DKIM CNAMEs `fm1
 
 - [x] `github-pages` branch made from `main`, and GitHub Pages switched to serve it. `main` can change without touching the live site.
 
-## Phase 3: the Astro build (this branch, `astro`)
+## Phase 3: the Astro build ✅ November 29, 2026
 
 - [x] The site rebuilt in Astro from the client-site starter, without its forms, database, Turnstile, or color-scheme switch.
 - [x] Every page's visible text, links, and link-preview tags match the live site, except the privacy policy's Hosting section, which now describes Cloudflare. Layout matches element for element at 1280px and 375px.
