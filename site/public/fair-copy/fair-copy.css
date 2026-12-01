@@ -66,6 +66,8 @@
   border: 1.5px solid var(--line); border-radius: 16px; background: var(--well);
 }
 .code-box:has(.code:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* A file held over the box: the border takes the accent, as a hovered button does. */
+.code-box.dropping { border-color: var(--accent); border-style: dashed; }
 .gutter, .code { font-family: var(--mono); font-size: 0.9375rem; line-height: 1.6; }
 /* The numbers are positioned, so a long text can't make the box taller: the gutter is as tall as the text area,
    and page.js moves the numbers as it scrolls and widens the gutter for longer numbers (--digits). */
@@ -89,6 +91,17 @@
 /* The buttons, and the options that shape Format beside them. They wrap under the buttons on narrow screens. */
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* The keyboard shortcut, and a note that a bookmark keeps the settings. The shortcut is for keyboards only. */
+.hints { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: -4px; }
+.hint { font-size: 0.9375rem; color: var(--muted); }
+@media (hover: none) and (pointer: coarse), (max-width: 40rem) {
+  #shortcut-hint { display: none; }
+}
+
+/* "This looks like JSON": a quiet row under the language switch. */
+.suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: -16px !important; }
+.suggest #suggest-text { font-weight: 600; }
 .button {
   min-height: 44px; padding: 0 18px; border: 1.5px solid var(--fg); border-radius: 22px;
   background: transparent; color: var(--fg);

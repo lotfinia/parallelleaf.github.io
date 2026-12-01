@@ -323,9 +323,12 @@ test('SQL: # is a temp table in T-SQL and a comment in BigQuery', () => {
   assert.deepEqual(bq('SELECT a # (\nFROM t'), []);
 });
 
-test('SQL: what SQL Formatter can’t follow is reported where it stopped', () => {
-  assert.deepEqual(tsql('SELECT CASE WHEN a = 1 THEN 1 FROM t'),
-    ['1:31 Fair Copy can’t follow the SQL from “FROM” on. Something just before it is probably missing or unfinished.']);
+test('SQL: a CASE with no END is reported at the CASE, where SQL Formatter stops', () => {
+  assert.deepEqual(tsql('SELECT CASE WHEN a = 1 THEN 1 FROM t'), ['1:8 This CASE has no END.']);
+  assert.deepEqual(tsql('SELECT a FROM t WHERE CASE'), ['1:23 This CASE has no END.']);
+  assert.deepEqual(bq('SELECT CASE WHEN a THEN 1 END AS x,\n  CASE WHEN b THEN 2 FROM t'), ['2:3 This CASE has no END.']);
+  // CASE in a string or a comment doesn't count.
+  assert.deepEqual(tsql("SELECT 'case' AS a, /* case */ CASE WHEN b THEN 1 FROM t"), ['1:32 This CASE has no END.']);
 });
 
 test('SQL: formatting puts clauses on their own lines, with the indent and keyword case chosen', () => {

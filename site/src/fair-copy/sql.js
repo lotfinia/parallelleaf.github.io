@@ -2,11 +2,11 @@
 // browser checks SQL the way SQL Server or BigQuery do, so the checking is limited and says so:
 // - Fair Copy's own scan, below, finds unclosed strings, quoted names, and comments, and unmatched parentheses
 //   (and in BigQuery, brackets), with a clear message at the right place.
-// - Anything SQL Formatter then can't read, such as a CASE with no END, is reported where it stopped.
+// - Anything SQL Formatter then can't read is reported where it stopped, or at the CASE that has no END.
 // The scan also guards the formatting: the result replaces the text only if nothing but spacing, and the case of
 // keywords when asked, has changed.
 import { bigquery, formatDialect, transactsql } from 'sql-formatter';
-import { problemAt, problemAtLine } from './position.js';
+import { offsetOf, problemAt, problemAtLine } from './position.js';
 
 /** @typedef {import('./position.js').Problem} Problem */
 /** @typedef {'tsql' | 'bigquery'} Dialect */
@@ -208,13 +208,34 @@ export function tidy(text, dialect) {
 }
 
 /**
+ * The CASE left open where SQL Formatter stopped, if there is one: CASE and END outside strings, quoted names, and
+ * comments, counted up to that point. Only used once SQL Formatter has already failed, so a BEGIN … END block can
+ * at worst hide an open CASE, never invent one.
+ * @param {string} text
+ * @param {Dialect} dialect
+ * @param {number} stop
+ */
+function openCase(text, dialect, stop) {
+  let words = '';
+  for (const { type, start, end } of scan(text, dialect).tokens) {
+    words += type === 'other' || type === 'space' ? text.slice(start, end) : ' '.repeat(end - start);
+  }
+  const open = [];
+  for (const m of words.slice(0, stop).matchAll(/(?<![\w@#$])(case|end)(?![\w@#$])/gi)) {
+    if (m[1].toLowerCase() === 'case') open.push(m.index);
+    else open.pop();
+  }
+  return open.at(-1) ?? -1;
+}
+
+/**
  * SQL Formatter's error as a problem. Its tokenizer says `Unexpected "…" at line 1 column 8`, and its parser
  * `Parse error at token: FROM at line 1 column 31`.
  * @param {string} text
  * @param {unknown} error
  * @returns {Problem}
  */
-function toProblem(text, error) {
+function toProblem(text, error, dialect) {
   const message = error instanceof Error ? error.message : String(error);
   const where = message.match(/at line (\d+) column (\d+)/);
   const line = where ? Number(where[1]) : 1;
@@ -226,6 +247,10 @@ function toProblem(text, error) {
   else if (token) said = `Fair Copy can’t follow the SQL from “${token}” on. Something just before it is probably missing or unfinished.`;
   else if (unexpected) said = `Fair Copy doesn’t recognize “${unexpected}” here.`;
   else said = 'Fair Copy can’t read the SQL from here.';
+  if (token) {
+    const unfinished = openCase(text, dialect, offsetOf(text, line, column));
+    if (unfinished !== -1) return problemAt(text, unfinished, 'This CASE has no END.');
+  }
   return problemAtLine(text, line, column, said);
 }
 
@@ -248,7 +273,7 @@ function run(text, { lang, indent = 2, keywords = 'preserve' }) {
     });
     return { problems: [], formatted: tidy(formatted, lang) };
   } catch (error) {
-    return { problems: [toProblem(text, error)] };
+    return { problems: [toProblem(text, error, lang)] };
   }
 }
 

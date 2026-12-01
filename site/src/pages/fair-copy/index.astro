@@ -38,6 +38,13 @@ import Base from '../../layouts/Base.astro';
         <label><input type="radio" name="lang" value="bigquery"> BigQuery</label>
       </fieldset>
 
+      <!-- Shown when pasted or opened text looks like another language. Switching is up to the visitor. -->
+      <p class="suggest" id="suggest" hidden>
+        <span id="suggest-text"></span>
+        <button type="button" class="button" id="suggest-switch"></button>
+        <button type="button" class="link" id="suggest-dismiss">Keep this language</button>
+      </p>
+
       <div class="editor">
         <label class="visually-hidden" for="code" id="code-label">JSON to check or format</label>
         <!-- The line numbers sit beside the text box and scroll with it. Lines don't wrap, so they always match. -->
@@ -50,6 +57,8 @@ import Base from '../../layouts/Base.astro';
             <button type="button" class="button primary" id="format">Format</button>
             <button type="button" class="button" id="check">Check</button>
             <button type="button" class="button" id="copy">Copy</button>
+            <button type="button" class="link" id="open">Open a file</button>
+            <input type="file" id="file" class="visually-hidden" tabindex="-1" aria-hidden="true">
             <button type="button" class="link" id="undo" hidden>Undo formatting</button>
           </div>
           <!-- Beside Format, because they shape what it does. Changing one after formatting formats again. -->
@@ -79,6 +88,10 @@ import Base from '../../layouts/Base.astro';
             </fieldset>
           </form>
         </div>
+        <div class="hints">
+          <p class="hint" id="shortcut-hint"></p>
+          <p class="hint" id="bookmark-hint" hidden>Bookmark this page to keep these settings.</p>
+        </div>
       </div>
 
       <section class="report" id="report" aria-labelledby="report-title" hidden>
@@ -105,7 +118,7 @@ import Base from '../../layouts/Base.astro';
       <p>Before it replaces anything, Fair Copy reads the result back and compares it with what you wrote. If formatting would change more than the layout, it leaves your text alone. After formatting, Undo formatting puts your original back.</p>
 
       <h2>Private by design</h2>
-      <p>Everything happens in your browser. The code for each language loads from this site the first time you choose it, and apart from that, the page makes no network requests: its content security policy stops it from contacting any other site. What you paste isn’t sent anywhere or stored. Your language and formatting settings live only in the page address after the # sign, which browsers never send to a server, so you can bookmark them. Our <a href="/privacy/#fair-copy">privacy policy</a> covers Fair Copy too.</p>
+      <p>Everything happens in your browser, including files you open or drop on the text box, which are read there and never uploaded. The code for each language loads from this site the first time you choose it, and apart from that, the page makes no network requests: its content security policy stops it from contacting any other site. What you paste isn’t sent anywhere or stored. Your language and formatting settings live only in the page address after the # sign, which browsers never send to a server, so you can bookmark them. Our <a href="/privacy/#fair-copy">privacy policy</a> covers Fair Copy too.</p>
 
       <h2>Credits</h2>
       <p>Fair Copy is built on open-source code: <a href="https://github.com/microsoft/node-jsonc-parser">jsonc-parser</a> by Microsoft for JSON; Microsoft’s <a href="https://github.com/microsoft/powerquery-language-services">Power Query parser and formatter</a> for M; and <a href="https://github.com/sql-formatter-org/sql-formatter">SQL Formatter</a> for SQL. The MDX checking and formatting are Fair Copy’s own. The licenses of these packages, and of the packages they use, are in <a href="/fair-copy/licenses.txt">licenses.txt</a>. Fair Copy isn’t affiliated with Microsoft or with any of these projects.</p>

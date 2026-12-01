@@ -29,6 +29,7 @@ const report = $('report');
 const copyButton = $('copy');
 const undoButton = $('undo');
 const gutter = $('gutter');
+const suggestion = $('suggest');
 
 let settings = { ...DEFAULTS };
 let worker = /** @type {Worker | null} */ (null);
@@ -43,6 +44,11 @@ let busyTimer = 0;
 // The text box holds the result of a Format, so changing Indent or Keywords formats it again.
 let formatted = false;
 let lineCount = 1;
+// Edited since the last Format: Undo then also takes back those edits, and says so.
+let edited = false;
+// The largest file Open a file or a drop reads. Bigger ones are slow to check, and are rarely code.
+const FILE_LIMIT = 20 * 1024 * 1024;
+const APPLE = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 const lang = () => LANGUAGES[/** @type {keyof typeof LANGUAGES} */ (settings.lang)];
 const keywordCase = () => settings.keywords || lang().keywords;
@@ -75,6 +81,8 @@ function showSettings() {
   $('code-label').textContent = `${name} to check or format`;
   code.placeholder = `Paste ${name} here`;
   $('keywords-field').hidden = !partial;
+  // Settings live in the address, so a bookmark keeps them. Worth saying once they differ from the defaults.
+  $('bookmark-hint').hidden = Object.entries(settings).every(([key, value]) => value === DEFAULTS[key]);
 }
 
 /* The worker */
@@ -137,9 +145,10 @@ function hideReport() {
 /**
  * `checked` is a clean check of a language Fair Copy can't fully check: not a problem, and not a verdict either.
  * `more` links to the page's list of what each check covers.
- * @param {{ state: 'ok' | 'checked' | 'empty' | 'problems' | 'stopped' | 'busy', title: string, text?: string, problems?: any[], more?: number, explain?: boolean }} r
+ * `extra` is put after the text, such as a Cancel button.
+ * @param {{ state: 'ok' | 'checked' | 'empty' | 'problems' | 'stopped' | 'busy', title: string, text?: string, problems?: any[], more?: number, explain?: boolean, extra?: Node[] }} r
  */
-function showReport({ state, title, text = '', problems = [], more = 0, explain = false }) {
+function showReport({ state, title, text = '', problems = [], more = 0, explain = false, extra = [] }) {
   clearTimeout(busyTimer);
   report.hidden = false;
   report.dataset.state = state;
@@ -159,6 +168,7 @@ function showReport({ state, title, text = '', problems = [], more = 0, explain 
     });
     paragraph.append(' ', link);
   }
+  for (const node of extra) paragraph.append(' ', node);
   paragraph.hidden = !text;
   const list = $('problems');
   list.replaceChildren(...problems.map((problem) => {
@@ -210,7 +220,9 @@ function goTo(offset, line) {
 function showProblems(result) {
   const total = result.problems.length + result.more;
   const first = result.problems[0];
-  showReport({ state: 'problems', title: plural(total, 'problem', 'problems'), problems: result.problems, more: result.more });
+  // Checking stops, or loses its place, at some problems, so fixing these can turn up more.
+  const text = 'Fix these from the top, then check again: a problem can hide others after it.';
+  showReport({ state: 'problems', title: plural(total, 'problem', 'problems'), text, problems: result.problems, more: result.more });
   return `${plural(total, 'problem', 'problems')}. Line ${first.line}, column ${first.column}: ${first.message}`;
 }
 
@@ -271,7 +283,17 @@ async function run(action, { quiet = false } = {}) {
     return;
   }
   clearTimeout(busyTimer);
-  busyTimer = setTimeout(() => { if (ticket === latest) showReport({ state: 'busy', title: 'Working…' }); }, 400);
+  busyTimer = setTimeout(() => {
+    if (ticket !== latest) return;
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'link';
+    cancel.textContent = 'Cancel';
+    cancel.addEventListener('click', () => stopWorker(new Error('cancelled')));
+    showReport({ state: 'busy', title: 'Working…', text: 'Long texts can take a few seconds.', extra: [cancel] });
+    if (!quiet) cancel.focus();
+  }, 400);
+  const before = report.hidden ? '' : report.dataset.state;
   let result;
   try {
     result = await ask(action, text);
@@ -280,10 +302,12 @@ async function run(action, { quiet = false } = {}) {
     const reason = error instanceof Error ? error.message : '';
     const [title, message] = {
       timeout: ['Stopped', 'This was taking too long, so Fair Copy stopped. Try a smaller piece.'],
+      cancelled: ['Stopped', 'You stopped it. Your text is as you left it.'],
       crashed: ['Something went wrong', `Fair Copy ran into a problem of its own with this ${name}. Your text is as you left it.`],
     }[reason] ?? ['Couldn’t load', `Fair Copy couldn’t load what it needs for ${name}. Check your connection, then try again.`];
     showReport({ state: 'stopped', title, text: message });
     say(`${title}. ${message}`);
+    if (reason === 'cancelled') $(action).focus();
     return;
   }
   // Something newer is on its way, or the text changed while this ran.
@@ -315,20 +339,30 @@ async function run(action, { quiet = false } = {}) {
   } else {
     formatted = true;
     // Formatting again after a change of Indent or Keywords keeps the text from before the first Format for Undo.
-    if (original === null) original = text;
+    // After edits, a new Format starts afresh from the edited text.
+    if (original === null || edited) original = text;
+    edited = false;
     replaceText(result.text);
-    undoButton.hidden = false;
+    showUndo();
     showReport({ state: 'ok', title: 'Formatted', text: partial ? `Only ${changed} changed.` : `It’s valid ${name}.` });
     announcement = 'Formatted.';
   }
   if (!quiet) say(announcement);
+  // A quiet re-check, while someone types, speaks up only when the result turns: problems appear or go away.
+  else if (before !== report.dataset.state && (before === 'problems' || report.dataset.state === 'problems')) say(`Now: ${announcement}`);
+}
+
+function showUndo() {
+  undoButton.hidden = original === null;
+  undoButton.textContent = edited ? 'Undo formatting and later edits' : 'Undo formatting';
 }
 
 function undo() {
   if (original === null) return;
   replaceText(original);
   original = null;
-  undoButton.hidden = true;
+  edited = false;
+  showUndo();
   hideReport();
   $('format').focus();
   say('Formatting undone.');
@@ -376,9 +410,11 @@ for (const radio of document.querySelectorAll('input[name="lang"]')) {
     // A report about another language no longer applies.
     latest++;
     hideReport();
+    suggestion.hidden = true;
     formatted = false;
     original = null;
-    undoButton.hidden = true;
+    edited = false;
+    showUndo();
     ask('load').catch(() => {});
   });
 }
@@ -390,12 +426,17 @@ $('indent').addEventListener('change', () => { settings.indent = $('indent').val
 $('keywords').addEventListener('change', () => { settings.keywords = $('keywords').value; onSettingsChanged(); reformat(); });
 $('options').addEventListener('submit', (event) => event.preventDefault());
 
-code.addEventListener('input', () => {
+code.addEventListener('input', (event) => {
   updateLines();
   if (replacing) return;
   formatted = false;
-  original = null;
-  undoButton.hidden = true;
+  // Undo formatting stays, and now also takes back these edits.
+  if (original !== null && !edited) {
+    edited = true;
+    showUndo();
+  }
+  if (!code.value) suggestion.hidden = true;
+  else if (/** @type {InputEvent} */ (event).inputType === 'insertFromPaste') suggest();
   resetCopyButton();
   updateCopy();
   // Once there's a report, it keeps up with the text: checked again when typing pauses.
@@ -405,6 +446,118 @@ code.addEventListener('input', () => {
 
 $('format').addEventListener('click', () => run('format'));
 $('check').addEventListener('click', () => run('check'));
+
+/* Keyboard: Command or Control and Return formats, with Shift it checks. */
+
+$('shortcut-hint').textContent = APPLE
+  ? 'Press Command-Return to format, or Shift-Command-Return to check.'
+  : 'Press Control-Enter to format, or Shift-Control-Enter to check.';
+copier.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || !(APPLE ? event.metaKey : event.ctrlKey) || event.altKey || event.isComposing) return;
+  event.preventDefault();
+  run(event.shiftKey ? 'check' : 'format');
+});
+
+/* Which language pasted text looks like. A suggestion only: switching is up to the visitor. */
+
+/** @returns {keyof typeof LANGUAGES | null} */
+function guess(text) {
+  const start = text.trimStart().slice(0, 20000);
+  if (/^[[{]/.test(start)) {
+    if (/^\{\s*"/.test(start) || /^\[\s*[[{"\d\-tfn\]]/.test(start)) return 'json';
+    // BigQuery's arrays and M's records also start with a bracket.
+  }
+  if (/^(let|section)\b/.test(start) && /\bin\b/.test(start)) return 'm';
+  if (/\bON\s+(COLUMNS|ROWS|PAGES|AXIS\s*\(\s*\d+\s*\)|[0-4])\b/i.test(start) || /^\s*SCOPE\s*\(/im.test(start)) return 'mdx';
+  if (/^(select|with|insert|update|delete|merge|create|alter|declare|drop)\b/i.test(start)) {
+    if (/`[^`\n]+`|\b(STRUCT|ARRAY)\s*<|\bEXCEPT\s*\(|\bQUALIFY\b|^\s*#/im.test(start)) return 'bigquery';
+    if (/\[[^\]\n]+\]\.\[|\bTOP\s*\(?\d|\bNOLOCK\b|@@|\bGO\s*$|\bNVARCHAR\b|\bDECLARE\s+@/im.test(start)) return 'tsql';
+    return settings.lang === 'bigquery' || settings.lang === 'tsql' ? null : 'tsql';
+  }
+  return null;
+}
+
+function suggest() {
+  const found = guess(code.value);
+  if (!found || found === settings.lang) {
+    suggestion.hidden = true;
+    return;
+  }
+  const { name } = LANGUAGES[found];
+  $('suggest-text').textContent = `This looks like ${name}.`;
+  const button = $('suggest-switch');
+  button.textContent = `Switch to ${name}`;
+  button.dataset.lang = found;
+  suggestion.hidden = false;
+  say(`This looks like ${name}. Switch to ${name} is next to the language buttons.`);
+}
+
+$('suggest-switch').addEventListener('click', () => {
+  const radio = /** @type {HTMLInputElement | null} */ (document.querySelector(`input[name="lang"][value="${$('suggest-switch').dataset.lang}"]`));
+  if (!radio) return;
+  radio.checked = true;
+  radio.dispatchEvent(new Event('change'));
+  code.focus();
+});
+$('suggest-dismiss').addEventListener('click', () => {
+  suggestion.hidden = true;
+  code.focus();
+});
+
+/* Open a file, or drop one on the text box. It's read here in the browser; nothing is sent anywhere. */
+
+/** @param {File} file */
+async function load(file) {
+  if (file.size > FILE_LIMIT) {
+    showReport({ state: 'stopped', title: 'Not opened', text: `${file.name} is over 20 MB, too big for Fair Copy.` });
+    say(`Not opened. ${file.name} is over 20 MB, too big for Fair Copy.`);
+    return;
+  }
+  let text;
+  try {
+    text = await file.text();
+  } catch {
+    showReport({ state: 'stopped', title: 'Not opened', text: `Fair Copy couldn’t read ${file.name}.` });
+    say(`Not opened. Fair Copy couldn’t read ${file.name}.`);
+    return;
+  }
+  if (text.includes('\u0000')) {
+    showReport({ state: 'stopped', title: 'Not opened', text: `${file.name} isn’t a text file.` });
+    say(`Not opened. ${file.name} isn’t a text file.`);
+    return;
+  }
+  original = null;
+  edited = false;
+  showUndo();
+  replaceText(text);
+  suggest();
+  // Check it straight away, unless it looks like another language: then the visitor picks first.
+  if (suggestion.hidden) run('check');
+  else hideReport();
+}
+
+const picker = /** @type {HTMLInputElement} */ ($('file'));
+$('open').addEventListener('click', () => picker.click());
+picker.addEventListener('change', () => {
+  const [file] = picker.files ?? [];
+  picker.value = '';
+  if (file) load(file);
+});
+const box = code.parentElement;
+const hasFiles = (/** @type {DragEvent} */ event) => [...(event.dataTransfer?.types ?? [])].includes('Files');
+box.addEventListener('dragover', (event) => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  box.classList.add('dropping');
+});
+box.addEventListener('dragleave', () => box.classList.remove('dropping'));
+box.addEventListener('drop', (event) => {
+  box.classList.remove('dropping');
+  const file = event.dataTransfer?.files?.[0];
+  if (!file) return;
+  event.preventDefault();
+  load(file);
+});
 copyButton.addEventListener('click', copy);
 code.addEventListener('scroll', syncGutter, { passive: true });
 undoButton.addEventListener('click', undo);
@@ -413,6 +566,7 @@ window.addEventListener('hashchange', () => {
   settings = readFragment();
   showSettings();
   hideReport();
+  suggestion.hidden = true;
 });
 
 settings = readFragment();
