@@ -121,7 +121,7 @@ Fair Copy is the JSON, MDX, Power Query M, T-SQL, and BigQuery checker and forma
 - `sql.js`: T-SQL and BigQuery, formatted by [SQL Formatter](https://github.com/sql-formatter-org/sql-formatter). Checking is limited, and the page says so: Fair Copy's own scan finds unclosed strings, quoted names, comments, and parentheses, and SQL Formatter reports what it can't follow, at the CASE that has no END when one is left open. The same scan guards formatting: only spacing, and keyword case when chosen, may change.
 - `licenses.js`: the open-source licenses, built into `/fair-copy/licenses.txt`. Its `PACKAGES` must list every package Fair Copy's code imports; the tests fail if one is missing.
 
-Download sizes, gzipped, on November 30, 2026: the page's own code is 3 KB, JSON 5 KB, MDX 5 KB, SQL 22 KB, and Power Query M 78 KB.
+Download sizes, gzipped, on December 1, 2026: the page's own code is 5 KB, JSON 5 KB, MDX 5 KB, SQL 23 KB, and Power Query M 78 KB.
 
 ### Tests
 
