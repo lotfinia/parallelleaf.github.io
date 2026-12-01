@@ -46,6 +46,9 @@ let formatted = false;
 let lineCount = 1;
 // Edited since the last Format: Undo then also takes back those edits, and says so.
 let edited = false;
+// "Keep this language" was chosen: no more suggestions until the box is emptied or the language changes.
+let kept = false;
+let guessTimer = 0;
 // The largest file Open a file or a drop reads. Bigger ones are slow to check, and are rarely code.
 const FILE_LIMIT = 20 * 1024 * 1024;
 const APPLE = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -274,6 +277,8 @@ async function run(action, { quiet = false } = {}) {
   const text = code.value;
   const { name, partial } = lang();
   const ticket = ++latest;
+  // Pressing Format or Check is a good moment to say the text looks like another language. It runs anyway.
+  if (!quiet && text.trim()) suggest();
   if (!text.trim()) {
     if (quiet) hideReport();
     else {
@@ -411,6 +416,8 @@ for (const radio of document.querySelectorAll('input[name="lang"]')) {
     latest++;
     hideReport();
     suggestion.hidden = true;
+    kept = false;
+    clearTimeout(guessTimer);
     formatted = false;
     original = null;
     edited = false;
@@ -435,8 +442,13 @@ code.addEventListener('input', (event) => {
     edited = true;
     showUndo();
   }
-  if (!code.value) suggestion.hidden = true;
-  else if (/** @type {InputEvent} */ (event).inputType === 'insertFromPaste') suggest();
+  clearTimeout(guessTimer);
+  if (!code.value.trim()) {
+    kept = false;
+    suggestion.hidden = true;
+  } else if (/** @type {InputEvent} */ (event).inputType === 'insertFromPaste') suggest();
+  // While typing, guess once typing pauses, and only once there's enough to go on: a lone { or SELECT isn't.
+  else guessTimer = setTimeout(() => { if (enough(code.value)) suggest(); }, 500);
   resetCopyButton();
   updateCopy();
   // Once there's a report, it keeps up with the text: checked again when typing pauses.
@@ -458,7 +470,11 @@ copier.addEventListener('keydown', (event) => {
   run(event.shiftKey ? 'check' : 'format');
 });
 
-/* Which language pasted text looks like. A suggestion only: switching is up to the visitor. */
+/* Which language the text looks like, after a paste, an open, a pause in typing, or a Format or Check. A
+   suggestion only: switching is up to the visitor. */
+
+/** Enough text to guess from: two lines, or 40 characters that aren't spaces. */
+const enough = (/** @type {string} */ text) => /\S[^\n]*\n[^\n]*\S/.test(text) || text.replace(/\s+/g, '').length >= 40;
 
 /** @returns {keyof typeof LANGUAGES | null} */
 function guess(text) {
@@ -478,11 +494,13 @@ function guess(text) {
 }
 
 function suggest() {
-  const found = guess(code.value);
+  const found = kept ? null : guess(code.value);
   if (!found || found === settings.lang) {
     suggestion.hidden = true;
     return;
   }
+  // Already showing this suggestion: don't announce it again on every pause.
+  if (!suggestion.hidden && $('suggest-switch').dataset.lang === found) return;
   const { name } = LANGUAGES[found];
   $('suggest-text').textContent = `This looks like ${name}.`;
   const button = $('suggest-switch');
@@ -500,6 +518,7 @@ $('suggest-switch').addEventListener('click', () => {
   code.focus();
 });
 $('suggest-dismiss').addEventListener('click', () => {
+  kept = true;
   suggestion.hidden = true;
   code.focus();
 });
