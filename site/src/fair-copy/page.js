@@ -272,6 +272,17 @@ function replaceText(text) {
   updateLines();
 }
 
+/** If the top of the text box is above the screen, as after formatting a long text, scroll it back into view. */
+function revealBox() {
+  // After the browser has finished its own scrolling for the replaced text.
+  requestAnimationFrame(() => {
+    const top = code.parentElement.getBoundingClientRect().top;
+    if (top >= 0) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({ top: top - 16, behavior: reduce ? 'instant' : 'smooth' });
+  });
+}
+
 /* Checking and formatting */
 
 /**
@@ -357,6 +368,7 @@ async function run(action, { quiet = false } = {}) {
     replaceText(result.text);
     formattedText = result.text;
     showUndo();
+    revealBox();
     showReport({ state: 'ok', title: 'Formatted', text: partial ? `Only ${changed} changed.` : `It’s valid ${name}.` });
     announcement = 'Formatted.';
   }
