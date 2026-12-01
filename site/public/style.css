@@ -66,7 +66,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-p { text-wrap: pretty; }
+/* No word left alone on a paragraph's last line, in prose and in short facts like the Apps page's. */
+p, dd { text-wrap: pretty; }
 
 .nowrap { white-space: nowrap; }
 
@@ -95,6 +96,15 @@ main.wrap {
 /* The mark's tile is the page's own mist, so a 1px ring in the rule color sets it off, as the cards are.
    22.5% matches the tile's corner radius. */
 .brand img { width: 64px; height: 64px; display: block; flex: none; border-radius: 22.5%; box-shadow: 0 0 0 1px var(--rule); }
+/* In dark mode the mist tile would be the brightest thing on the page, above the wordmark: it's dimmed a little,
+   and the ring goes, since the tile stands out from the dark page on its own. The mode is the system's, or the
+   preview switch's data-theme. Browsers without light-dark() keep the light site, so they're left out. */
+@supports (color: light-dark(#000, #FFF)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .brand img { filter: brightness(0.88); box-shadow: none; }
+  }
+  :root[data-theme="dark"] .brand img { filter: brightness(0.88); box-shadow: none; }
+}
 /* 44px from about 400px wide; scales down so the wordmark stays on one line at 320px. */
 .brand span, h1.brand-name { margin: 0; font-size: clamp(2.125rem, 11vw, 2.75rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
 
@@ -122,7 +132,6 @@ main.home { gap: 80px; }
 }
 .door:hover { border-color: var(--accent); }
 .door:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-.door .eyebrow { font-size: 0.9375rem; font-weight: 600; color: var(--muted); }
 .door h2 { margin: 0; font-size: clamp(1.75rem, 1.5rem + 1vw, 2.125rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .door h2 a { text-decoration: none; }
 .door h2 a:focus-visible { outline: none; }
@@ -210,9 +219,10 @@ main.detail { gap: 72px; }
 
 /* The deep-green band at the foot of every page: the contact section on the home, Web design, and Apps pages, and the
    footer on every page. Inside it the colors flip, so the text, links, rules, and focus rings follow on their own.
-   It reaches the full width without leaving the page's column: a box-shadow fills the sides and everything below,
-   and the clip keeps it from reaching up. The clip makes each band a stacking context, painted in page order, so
-   the footer's text stays on top of the contact section's band. */
+   It reaches the full width without leaving the page's column: a border image, filled, paints the band's own box
+   and reaches out to the sides and everything below, but not up. It's one fill, so there's no seam where the box
+   meets the parts outside it (a box-shadow spread left a 1px line at fractional positions), and like a shadow it
+   adds no scrolling. Bands paint in page order, so the footer's band covers the contact section's below it. */
 .band {
   --bg: var(--band);
   --fg: var(--band-fg);
@@ -220,9 +230,9 @@ main.detail { gap: 72px; }
   --accent: var(--band-accent);
   --rule: var(--band-rule);
   color: var(--fg);
+  /* The background is under the border image's fill, so contrast checkers that read background-color see it. */
   background: var(--bg);
-  box-shadow: 0 0 0 100vmax var(--bg);
-  clip-path: inset(0 -100vmax -100vmax);
+  border-image: conic-gradient(var(--bg) 0 0) fill 0 / 0 / 0 100vmax 100vmax;
 }
 .section.band { padding-top: 56px; }
 .band .section-head { border-top: 0; padding-top: 0; }

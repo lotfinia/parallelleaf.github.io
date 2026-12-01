@@ -3,11 +3,11 @@
 The website of Parallel Leaf LLC: an Astro site served by Cloudflare. Read this first in a new session.
 
 <!-- status:start -->
-## Status (30 November 2026)
+## Status (1 December 2026)
 
 - **State:** maintenance. The site moved from GitHub Pages to Cloudflare on 29 November 2026.
 - **Live:** https://parallelleaf.com; previews at `<branch>-parallelleaf-site.bob-74c.workers.dev`.
-- **Tools:** Fair Roll at `/fair-roll/`, and Fair Copy at `/fair-copy/`, a JSON, MDX, Power Query M, T-SQL, and BigQuery checker and formatter, live since 30 November 2026 (README).
+- **Tools:** Fair Roll at `/fair-roll/`, and Fair Copy at `/fair-copy/`, a JSON, MDX, Power Query M, T-SQL, and BigQuery checker and formatter, live since 30 November 2026 (README). The 30 November design critique's fixes shipped on 1 December 2026 in #12 (README, Fair Copy).
 - **In flight:** #9, the Claude review, accessibility, CI-fix and weekly QA workflows.
 - **Next:** DEPLOYMENT.md, Phase 6: raise HSTS after a quiet week, submit the sitemap, remove the wildcard TXT record.
 - **Waiting on:** leave the records at Hover untouched until at least 6 December 2026.
