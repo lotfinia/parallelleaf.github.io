@@ -68,16 +68,16 @@
   if (q.has('theme')) store('pv-theme', q.get('theme') === 'light' || q.get('theme') === 'dark' ? q.get('theme') : '');
   apply();
 
-  function button(label, value, colours, title) {
+  function button(label, value, colors, title) {
     var b = document.createElement('button');
     b.type = 'button';
     b.value = value;
     if (title) b.title = title;
-    if (colours) {
+    if (colors) {
       var i = document.createElement('span');
       i.className = 'pv-sw__chip';
       i.setAttribute('aria-hidden', 'true');
-      i.style.background = 'linear-gradient(135deg, ' + (colours[0] || '#888') + ' 50%, ' + (colours[1] || '#ccc') + ' 50%)';
+      i.style.background = 'linear-gradient(135deg, ' + (colors[0] || '#888') + ' 50%, ' + (colors[1] || '#ccc') + ' 50%)';
       b.append(i);
     }
     b.append(document.createTextNode(label));
