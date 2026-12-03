@@ -30,7 +30,7 @@
 .tool code { font-family: var(--mono); font-size: 0.9em; }
 
 .copier { margin-top: 40px; display: flex; flex-direction: column; gap: 32px; }
-/* Code needs more width than prose: on wide screens the tool grows past the reading column, centred on it,
+/* Code needs more width than prose: on wide screens the tool grows past the reading column, centered on it,
    while the heading, intro, and explainer keep their measure. */
 @media (min-width: 70rem) {
   .tool .copier { align-self: center; width: min(1032px, calc(100vw - 48px)); }

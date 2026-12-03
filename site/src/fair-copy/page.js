@@ -311,7 +311,7 @@ async function run(action, { quiet = false } = {}) {
     cancel.type = 'button';
     cancel.className = 'link';
     cancel.textContent = 'Cancel';
-    cancel.addEventListener('click', () => stopWorker(new Error('cancelled')));
+    cancel.addEventListener('click', () => stopWorker(new Error('canceled')));
     showReport({ state: 'busy', title: 'Working…', text: 'Long texts can take a few seconds.', extra: [cancel] });
     if (!quiet) cancel.focus();
   }, 400);
@@ -324,12 +324,12 @@ async function run(action, { quiet = false } = {}) {
     const reason = error instanceof Error ? error.message : '';
     const [title, message] = {
       timeout: ['Stopped', 'This was taking too long, so Fair Copy stopped. Try a smaller piece.'],
-      cancelled: ['Stopped', 'You stopped it. Your text is as you left it.'],
+      canceled: ['Stopped', 'You stopped it. Your text is as you left it.'],
       crashed: ['Something went wrong', `Fair Copy ran into a problem of its own with this ${name}. Your text is as you left it.`],
     }[reason] ?? ['Couldn’t load', `Fair Copy couldn’t load what it needs for ${name}. Check your connection, then try again.`];
     showReport({ state: 'stopped', title, text: message });
     say(`${title}. ${message}`);
-    if (reason === 'cancelled') $(action).focus();
+    if (reason === 'canceled') $(action).focus();
     return;
   }
   // Something newer is on its way, or the text changed while this ran.
